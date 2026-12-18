@@ -47,6 +47,13 @@ const NAV_GROUPS = [
     ],
   },
   {
+    section: "智能与可视",
+    items: [
+      { to: "/screen", label: "运行大屏" },
+      { to: "/ai-insights", label: "智能辅助" },
+    ],
+  },
+  {
     section: "资源",
     items: [
       { to: "/pools", label: "地址池" },

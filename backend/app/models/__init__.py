@@ -1,5 +1,12 @@
 """ORM 模型统一导出，供 Alembic 与应用层导入。"""
 
+from app.models.ai import (
+    RECOMMENDATION_CATEGORIES,
+    RECOMMENDATION_SEVERITIES,
+    RECOMMENDATION_STATUSES,
+    RECOMMENDATION_TRANSITIONS,
+    InsightRecommendation,
+)
 from app.models.asset import (
     ASSET_STATUSES,
     ASSET_TRANSITIONS,
@@ -90,6 +97,10 @@ __all__ = [
     "INCIDENT_STATUSES",
     "MONITOR_SOURCE_STATUSES",
     "MONITOR_SOURCE_TYPES",
+    "RECOMMENDATION_CATEGORIES",
+    "RECOMMENDATION_SEVERITIES",
+    "RECOMMENDATION_STATUSES",
+    "RECOMMENDATION_TRANSITIONS",
     "SNAPSHOT_STATES",
     "STOCK_MOVEMENT_TYPES",
     "WORK_ORDER_PRIORITIES",
@@ -112,6 +123,7 @@ __all__ = [
     "ImportError",
     "ImportJob",
     "Incident",
+    "InsightRecommendation",
     "Intersection",
     "IntersectionNetwork",
     "IpPool",

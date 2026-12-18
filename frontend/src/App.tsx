@@ -5,6 +5,7 @@ import { Route, Routes } from "react-router-dom";
 import { RequireAuth } from "./auth/RequireAuth";
 import Layout from "./components/Layout";
 import AlertsPage from "./pages/AlertsPage";
+import AiInsightsPage from "./pages/AiInsightsPage";
 import AssetsPage from "./pages/AssetsPage";
 import AuditLogsPage from "./pages/AuditLogsPage";
 import AutomationPage from "./pages/AutomationPage";
@@ -24,6 +25,7 @@ import OrgsPage from "./pages/OrgsPage";
 import PlanningPage from "./pages/PlanningPage";
 import PoolsPage from "./pages/PoolsPage";
 import SearchPage from "./pages/SearchPage";
+import ScreenPage from "./pages/ScreenPage";
 import SitesPage from "./pages/SitesPage";
 import SubnetDetailPage from "./pages/SubnetDetailPage";
 import SubnetsPage from "./pages/SubnetsPage";
@@ -60,6 +62,8 @@ export default function App() {
               <Route path="work-orders" element={<WorkOrdersPage />} />
               <Route path="automation" element={<AutomationPage />} />
               <Route path="inventory" element={<InventoryPage />} />
+              <Route path="ai-insights" element={<AiInsightsPage />} />
+              <Route path="screen" element={<ScreenPage />} />
               <Route path="imports" element={<ImportsPage />} />
               <Route path="change-requests" element={<ChangeRequestsPage />} />
               <Route path="audit-logs" element={<AuditLogsPage />} />

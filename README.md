@@ -2,7 +2,7 @@
 
 以 900 个交通路口为一期规划规模，统一管理网络设备、服务器与工控机、交通信号控制设备、摄像机与视频设备、雷达与检测设备及其他 IoT 设备的资产主数据、网络资源、拓扑、监控、配置、工单、巡检、自动化与移动运维。
 
-本仓库由既有 IPAM 工程升级而来（保留提交历史），当前处于 **P4：自动化执行与备件库存** 阶段。
+本仓库由既有 IPAM 工程升级而来（保留提交历史），当前处于 **P5：智能辅助与 GIS/大屏** 阶段。
 
 ## 当前进度
 
@@ -12,12 +12,12 @@
 | P1 | `asset`/`org`/`site` 资产主数据模块、asset_id 主数据、Ant Design 前端骨架 | 已完成 |
 | P2 | `ipam`/`topology` 网络资源迁移与拓扑 | 已完成 |
 | P3 | `monitoring`/`itsm` 监控告警与工单运维（config/inspection 列入后续批次） | 已完成 |
-| P4 | `automation`/`inventory` 自动化执行审批与备件库存 | 进行中（本批） |
-| P5 | `ai` 辅助能力与 GIS/大屏 | 待启动 |
+| P4 | `automation`/`inventory` 自动化执行审批与备件库存 | 已完成 |
+| P5 | `ai` 规则引擎辅助建议与 GIS/运行大屏 | 进行中（本批） |
 | P6 | 移动端扩展为现场巡检与工单处理 | 待启动 |
 | P7 | 旧数据迁移、生产化部署、备份恢复演练与验收 | 待启动 |
 
-旧 IPAM 能力（路口、地址池、VLAN、地址段、设备、批量导入、变更审批、Android 查询）在 P1–P4 期间保持可用，随新模块逐步迁移。
+旧 IPAM 能力（路口、地址池、VLAN、地址段、设备、批量导入、变更审批、Android 查询）在 P1–P5 期间保持可用，随新模块逐步迁移。
 
 ## 技术基线
 
@@ -109,6 +109,7 @@ Vite + React + TypeScript，使用 Keycloak `iao-web` 客户端以 OIDC PKCE 登
 - P2 新增网络模块页面：网络资源（地址池 / VLAN / 网段 / IP 地址）、拓扑（接口、链路与拓扑图）
 - P3 新增运维模块页面：设备状态（监控源 / 资产映射 / 状态快照）、实时告警、工单
 - P4 新增自动化与库存页面：自动化执行（模板 / 申请审批）、备件库存（备件 / 仓库 / 出入库）
+- P5 新增智能辅助与可视页面：智能辅助建议、运行大屏（指标 + 站点点位示意）
 - 前端环境变量见 `frontend/.env.example`；`VITE_KEYCLOAK_URL` 需与根 `.env` 的 `KEYCLOAK_BASE_URL` 一致（本机为 `18083`）
 - Vite 将 `/api` 代理到 `http://127.0.0.1:8010`
 
@@ -147,6 +148,17 @@ Vite + React + TypeScript，使用 Keycloak `iao-web` 客户端以 OIDC PKCE 登
 - 数据模型与状态机：详见 [自动化与备件库存模型](docs/database/automation-inventory.md)
 - 新页面：`/automation`（自动化执行）、`/inventory`（备件库存）
 - 种子内置 `MAIN` 备件总仓与光模块、电源、网线三类常用备件
+
+## 智能辅助与 GIS/大屏（P5）
+
+- 数据库：新增 `ai` schema 与建议表 `ai.insight_recommendations`，迁移 `0009_ai_insights`
+- 规则引擎：离线设备、未处理高优告警、低于安全库存、逾期工单四类规则，生成可解释建议
+- 建议治理：按 `(规则, 业务对象)` 去重；确认/忽略人工处置；问题消失自动解决，再次出现重新打开
+- 安全边界：建议只读生成，不包含设备控制或自动执行入口，所有处置落审计
+- GIS：基于站点经纬度聚合资产在线分布、告警与工单压力，无需 PostGIS
+- API：`/api/v1/ai/recommendations`、`/api/v1/gis/overview`，详见 [智能辅助与 GIS API](docs/api/ai-gis.md)
+- 数据模型与规则：详见 [智能辅助与 GIS 模型](docs/database/ai-gis.md)
+- 新页面：`/ai-insights`（智能辅助）、`/screen`（运行大屏）
 - 种子数据内置 `MANUAL` 人工上报监控源，未接入外部监控系统时也可登记状态与告警
 
 ## Android 移动端

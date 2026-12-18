@@ -3,6 +3,7 @@
 from fastapi import APIRouter
 
 from app.api.v1 import (
+    ai,
     alerts,
     assets,
     audit,
@@ -10,6 +11,7 @@ from app.api.v1 import (
     automation,
     change_requests,
     devices,
+    gis,
     imports,
     insights,
     intersections,
@@ -56,3 +58,5 @@ api_router.include_router(alerts.router)
 api_router.include_router(work_orders.router)
 api_router.include_router(automation.router)
 api_router.include_router(inventory.router)
+api_router.include_router(ai.router)
+api_router.include_router(gis.router)
