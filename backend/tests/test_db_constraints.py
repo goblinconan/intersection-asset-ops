@@ -63,7 +63,7 @@ def test_pool_overlap_allowed_across_domains(db_session: Session) -> None:
     domain_b = make_domain(db_session, "DOM-B", "专网 B")
     make_pool(db_session, domain_a, cidr="10.10.0.0/16", code="POOL-A")
     make_pool(db_session, domain_b, cidr="10.10.0.0/16", code="POOL-B")
-    assert db_session.query(IpPool).count() == 2
+    assert db_session.query(IpPool).filter(IpPool.code.in_(["POOL-A", "POOL-B"])).count() == 2
 
 
 def test_subnet_overlap_rejected_globally(db_session: Session) -> None:

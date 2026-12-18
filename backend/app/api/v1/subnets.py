@@ -1,0 +1,121 @@
+"""地址段接口：Sub 扩容预览/落库与网络实施确认。"""
+
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, Query
+from sqlalchemy.orm import Session
+
+from app.core.errors import NotFoundError
+from app.db import get_db
+from app.models import Intersection, IntersectionNetwork, Subnet
+from app.schemas.ipam import ActivationRequest, SupplementRequest
+from app.services.ipam.audit import record as record_audit
+from app.services.ipam.errors import IpamConflict
+from app.services.ipam.supplement import (
+    activate_subnet,
+    create_supplement,
+    plan_supplement,
+)
+
+router = APIRouter(prefix="/subnets", tags=["subnets"])
+
+
+@router.post("/{subnet_id}/supplements", summary="新增 Sub 补充地址段（默认等待网络实施）")
+def add_supplement(
+    subnet_id: UUID,
+    payload: SupplementRequest,
+    dry_run: bool = Query(default=False, description="仅预览扩容方案，不落库"),
+    db: Session = Depends(get_db),
+) -> dict:
+    subnet = db.get(Subnet, subnet_id)
+    if subnet is None:
+        raise NotFoundError("地址段不存在", details={"subnet_id": str(subnet_id)})
+    if subnet.status == "DISABLED":
+        raise IpamConflict(
+            "停用的地址段不能扩容", details={"subnet_id": str(subnet.id), "status": subnet.status}
+        )
+    network = db.get(IntersectionNetwork, subnet.network_id)
+    if network is None:
+        raise IpamConflict("地址段所属路口网络不存在", details={"subnet_id": str(subnet.id)})
+    intersection = db.get(Intersection, network.intersection_id)
+    if intersection is None:
+        raise IpamConflict("地址段所属路口不存在", details={"network_id": str(network.id)})
+
+    plan = plan_supplement(
+        db,
+        network=network,
+        anchor=subnet,
+        intersection_code=intersection.code,
+        device_count=payload.device_count,
+        growth_rate=payload.growth_rate,
+    )
+    if dry_run:
+        return {**plan.as_dict(), "dry_run": True}
+
+    created = create_supplement(
+        db,
+        network=network,
+        plan=plan,
+        reason=payload.reason,
+        created_by=payload.created_by,
+    )
+    record_audit(
+        db,
+        operator=payload.created_by,
+        operation_type="EXPAND",
+        business_type="subnet",
+        business_id=str(created.id),
+        new_value={
+            "network_id": str(network.id),
+            "subnet_code": created.subnet_code,
+            "cidr": created.cidr,
+            "gateway_ip": created.gateway_ip,
+            "vlan_id": plan.vlan_number,
+            "device_count": payload.device_count,
+            "remaining_capacity": plan.remaining_capacity,
+        },
+        reason=payload.reason,
+    )
+    db.commit()
+    return {
+        **plan.as_dict(),
+        "dry_run": False,
+        "created": {
+            "subnet_id": str(created.id),
+            "subnet_code": created.subnet_code,
+            "status": created.status,
+        },
+    }
+
+
+@router.post("/{subnet_id}/activate", summary="确认网络实施完成，地址段转 ACTIVE")
+def activate(
+    subnet_id: UUID,
+    payload: ActivationRequest,
+    db: Session = Depends(get_db),
+) -> dict:
+    subnet = db.get(Subnet, subnet_id)
+    if subnet is None:
+        raise NotFoundError("地址段不存在", details={"subnet_id": str(subnet_id)})
+    previous_status = subnet.status
+    network = activate_subnet(db, subnet)
+    record_audit(
+        db,
+        operator=payload.operator,
+        operation_type="UPDATE",
+        business_type="subnet",
+        business_id=str(subnet.id),
+        old_value={"status": previous_status},
+        new_value={
+            "status": subnet.status,
+            "network_status": network.status if network is not None else None,
+        },
+        reason=payload.note or "网络实施确认",
+    )
+    db.commit()
+    return {
+        "subnet_id": str(subnet.id),
+        "status": subnet.status,
+        "network_id": str(network.id) if network is not None else None,
+        "network_status": network.status if network is not None else None,
+    }

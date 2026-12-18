@@ -6,8 +6,10 @@ from app.seeds import seed_all
 
 
 def test_seed_all_is_idempotent(db_session: Session) -> None:
+    # 开发库可能已执行过 seed，此处只要求重复执行不新增记录且总数不变
     first = seed_all(db_session)
-    assert first.created > 0
+    total_seed_rows = first.created + first.skipped
+    assert total_seed_rows > 0
     counts_after_first = {
         model.__tablename__: db_session.scalar(select(func.count()).select_from(model))
         for model in (Organization, Region, NetworkDomain, DeviceType, SystemConfig)
@@ -15,7 +17,7 @@ def test_seed_all_is_idempotent(db_session: Session) -> None:
 
     second = seed_all(db_session)
     assert second.created == 0
-    assert second.skipped == first.created + first.skipped
+    assert second.skipped == total_seed_rows
 
     counts_after_second = {
         model.__tablename__: db_session.scalar(select(func.count()).select_from(model))

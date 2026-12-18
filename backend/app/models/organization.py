@@ -43,9 +43,7 @@ class Region(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     parent_id: Mapped[uuid.UUID | None] = mapped_column(
         PGUUID(as_uuid=True), ForeignKey("regions.id", ondelete="SET NULL"), nullable=True, index=True
     )
-    level: Mapped[int] = mapped_column(
-        SmallInteger, nullable=False, default=3, server_default=text("3")
-    )
+    level: Mapped[int] = mapped_column(SmallInteger, nullable=False, default=3, server_default=text("3"))
     organization_id: Mapped[uuid.UUID | None] = mapped_column(
         PGUUID(as_uuid=True), ForeignKey("organizations.id", ondelete="SET NULL"), nullable=True, index=True
     )

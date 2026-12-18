@@ -45,9 +45,7 @@ class Device(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     __tablename__ = "devices"
     __table_args__ = (
         UniqueConstraint("intersection_id", "device_code", name="uq_devices_intersection_id_device_code"),
-        CheckConstraint(
-            "status IN ('PLANNED','ONLINE','OFFLINE','FAULT','RETIRED')", name="status"
-        ),
+        CheckConstraint("status IN ('PLANNED','ONLINE','OFFLINE','FAULT','RETIRED')", name="status"),
     )
 
     intersection_id: Mapped[uuid.UUID] = mapped_column(

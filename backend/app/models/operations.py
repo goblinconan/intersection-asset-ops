@@ -155,9 +155,7 @@ class SystemConfig(Base):
 
     key: Mapped[str] = mapped_column(String(100), primary_key=True)
     value: Mapped[Any] = mapped_column(JSONB, nullable=False)
-    value_type: Mapped[str] = mapped_column(
-        String(20), nullable=False, default="JSON", server_default="JSON"
-    )
+    value_type: Mapped[str] = mapped_column(String(20), nullable=False, default="JSON", server_default="JSON")
     group_name: Mapped[str] = mapped_column(
         String(50), nullable=False, default="general", server_default="general"
     )

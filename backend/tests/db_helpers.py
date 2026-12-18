@@ -2,6 +2,7 @@
 
 import ipaddress
 
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.models import (
@@ -104,6 +105,10 @@ def make_subnet(
 
 
 def make_device_type(db: Session, code: str = "SIGNAL") -> DeviceType:
+    # 开发库可能已执行 seed，存在同编码字典项时直接复用，保证用例可重复执行
+    existing = db.scalar(select(DeviceType).where(DeviceType.code == code))
+    if existing is not None:
+        return existing
     device_type = DeviceType(code=code, name="信号机")
     db.add(device_type)
     db.flush()
