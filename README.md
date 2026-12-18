@@ -2,7 +2,7 @@
 
 一期 900 个路口，单路口 60+ 设备，模块化单体 + PostgreSQL + React + Android。
 
-当前进度：**B5 Excel 模板与批量导入**（B3 已完成 Keycloak 统一认证与 RBAC；B4 提供 Web 管理端与业务查询；B5 提供路口/设备 Excel 模板、预校验、错误报告与原子提交）。
+当前进度：**B7 Android 查询端**（B3 已完成 Keycloak 统一认证与 RBAC；B4 提供 Web 管理端与业务查询；B5 提供 Excel 模板、预校验与原子导入；B6 提供设备 IP 运维、保留地址、审计与系统设置；B7 提供 Kotlin Compose 只读查询端）。
 
 ## 端口约定（本机已占用 80/443/8081/5432，故统一重映射）
 
@@ -97,6 +97,18 @@ curl -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8000/api/v1/auth/me
 - 行数上限由系统参数 `import.max_rows` 控制（默认 20000），单文件不超过 10MB
 - 写操作需要 `SUPER_ADMIN` / `SYSTEM_ADMIN` / `PLANNER` 角色，查看与模板下载对已登录用户开放
 
+## Android 查询端（B7）
+
+入口：`android/`，Kotlin + Jetpack Compose；仅提供只读查询，写操作仍在 Web 端完成。
+
+- 登录：Keycloak OIDC 授权码 + PKCE（client `ipam-android`，回调 `com.tj.ipam://oauth2redirect`），令牌本地加密私有存储并按需刷新
+- 页面：总览（路口/设备/地址段/VLAN 统计、地址池使用率、最近地址段）、路口（详情含网络、地址段与设备）、地址段（详情含容量、保留地址、设备绑定）、设备（详情含 IP 绑定历史）、全局搜索（路口/CIDR/设备/IP）
+- 查询接口复用 `/api/v1`，未新增后端接口
+- 构建：需要 JDK 17 与 Android SDK 35；`make android-build` 生成 `app/build/outputs/apk/debug/app-debug.apk`，`make android-test` 运行单元测试
+- SDK 路径：设置 `ANDROID_HOME`，或写入 `android/local.properties`（`sdk.dir=...`，已 gitignore）
+- 联调地址：模拟器默认 API `http://10.0.2.2:8000/api/v1/`、认证 `http://10.0.2.2:18082/realms/intersection-ipam`；可用 `-Pipam.apiBaseUrl=... -Pipam.oidcIssuer=...` 覆盖。Debug 允许明文 HTTP，仅限本地联调
+- Gradle Wrapper 分布地址使用腾讯镜像（与 pypi/npm 镜像策略一致），仓库依赖仍为 google()/mavenCentral()
+
 ## 常用命令
 
 | 命令 | 说明 |
@@ -108,6 +120,7 @@ curl -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8000/api/v1/auth/me
 | `make revision m="msg"` | 生成迁移脚本 |
 | `make api` | 本地启动 API（热重载） |
 | `make web-install` / `make web` / `make web-build` | 安装依赖 / 启动 Web / 构建 Web |
+| `make android-build` / `make android-test` | 构建 Android Debug APK / 运行 Android 单元测试 |
 | `make test` | 运行后端测试 |
 | `make lint` | ruff 静态检查 |
 | `make fmt` | ruff 格式化 |
@@ -119,7 +132,7 @@ backend/     FastAPI 应用、迁移、测试
 database/    DDL 参考、种子数据、初始化脚本
 deploy/      docker-compose、nginx、keycloak、pgbackrest
 frontend/    React 管理端（B4 概览/路口/规划/扩容/资源查询/搜索，B5 批量导入）
-android/     Kotlin Compose 查询端（B7 起）
+android/     Kotlin Compose 查询端（B7 总览/路口/地址段/设备/搜索）
 templates/   Excel 模板（B5 起，导入模板由接口按需生成）
 docs/        架构、数据库、API、部署、验收文档
 ```

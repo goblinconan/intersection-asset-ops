@@ -2,6 +2,8 @@ SHELL := /bin/bash
 COMPOSE := docker compose -f deploy/docker-compose.dev.yml --env-file .env
 BACKEND := backend
 FRONTEND := frontend
+ANDROID := android
+ANDROID_SDK ?= $(HOME)/android-sdk
 PNPM ?= pnpm
 API_HOST ?= 127.0.0.1
 API_PORT ?= 8000
@@ -13,7 +15,7 @@ KEYCLOAK_DEV_PASSWORD ?= Ipam@12345
 
 .DEFAULT_GOAL := help
 
-.PHONY: help env install dev-up dev-down dev-logs auth-logs migrate migrate-down revision seed api test lint fmt check token web-install web web-build
+.PHONY: help env install dev-up dev-down dev-logs auth-logs migrate migrate-down revision seed api test lint fmt check token web-install web web-build android-build android-test
 
 help:
 	@echo "Intersection IPAM 开发命令"
@@ -32,6 +34,8 @@ help:
 	@echo "  make web-install   安装前端依赖（pnpm）"
 	@echo "  make web           启动 Web 管理端（Vite，5173）"
 	@echo "  make web-build     构建 Web 管理端"
+	@echo "  make android-build 构建 Android Debug APK（需 JDK 17 与 ANDROID_HOME）"
+	@echo "  make android-test  运行 Android 单元测试"
 	@echo "  make test          运行后端测试"
 	@echo "  make lint          ruff 检查"
 	@echo "  make fmt           ruff 格式化"
@@ -100,6 +104,12 @@ web:
 
 web-build:
 	cd $(FRONTEND) && $(PNPM) build
+
+android-build:
+	cd $(ANDROID) && ANDROID_HOME=$(ANDROID_SDK) ./gradlew :app:assembleDebug
+
+android-test:
+	cd $(ANDROID) && ANDROID_HOME=$(ANDROID_SDK) ./gradlew :app:testDebugUnitTest
 
 test:
 	cd $(BACKEND) && uv run pytest
