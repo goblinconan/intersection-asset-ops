@@ -1,6 +1,30 @@
 # 变更记录
 
-## 0.4.0 — P2 网络资源与拓扑（进行中）
+## 0.5.0 — P3 监控、告警与工单运维
+
+### 新增
+
+- 数据库新增 `monitoring` / `itsm` 两个 schema 与 6 张表（迁移 `0007_monitoring_itsm`）：监控源、资产映射、状态快照、告警、工单与事件。
+- 监控源支持 `ZABBIX` / `LIBRENMS` / `SNMP` / `MANUAL`，种子内置人工上报通道；资产映射按监控源约束外部对象与资产双唯一。
+- 状态快照只追加，建立 `(asset_id, checked_at)` 索引；总览按每个资产最近一次快照统计在线/离线/未知/未采集。
+- 告警以 `(source_id, external_id)` 幂等上报，支持确认、解决与重新打开；转工单时同步生成事件，一个告警只允许转一次。
+- 工单状态机 `OPEN → ASSIGNED → IN_PROGRESS → PENDING_VERIFY → CLOSED`，仅 `OPEN`/`ASSIGNED` 可取消；指派需处理人，关闭需处理结果。
+- 后端新增 `/api/v1/monitoring`、`/api/v1/alerts`、`/api/v1/work-orders`，全部写操作落审计日志。
+- 前端新增「运维」导航与三个页面：设备状态、实时告警、工单。
+- 新增文档 `docs/database/monitoring-itsm.md` 与 `docs/api/monitoring-itsm.md`。
+
+### 变更
+
+- 审计 `operation_type` 复用 `TRANSITION` 记录告警与工单状态流转。
+- 工单号由服务端按 `WO-日期-随机后缀` 生成，避免并发序号竞争。
+
+### 已知限制
+
+- 外部监控系统尚未接入轮询任务，当前通过接口与页面人工上报状态与告警。
+- 告警仅支持单级处理（确认/解决），升级、抑制与通知策略列入后续批次。
+- 工单暂未接入附件与 SLA 计时，事件根因维护接口后续补充。
+
+## 0.4.0 — P2 网络资源与拓扑
 
 ### 新增
 

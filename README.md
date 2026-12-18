@@ -2,7 +2,7 @@
 
 以 900 个交通路口为一期规划规模，统一管理网络设备、服务器与工控机、交通信号控制设备、摄像机与视频设备、雷达与检测设备及其他 IoT 设备的资产主数据、网络资源、拓扑、监控、配置、工单、巡检、自动化与移动运维。
 
-本仓库由既有 IPAM 工程升级而来（保留提交历史），当前处于 **P1：资产主数据模块** 阶段。
+本仓库由既有 IPAM 工程升级而来（保留提交历史），当前处于 **P3：监控、告警与工单运维** 阶段。
 
 ## 当前进度
 
@@ -10,15 +10,14 @@
 |---|---|---|
 | P0 | 基线审计、新仓库/新数据库/新 realm/新端口、工程骨架与 CI 质量门禁 | 已完成 |
 | P1 | `asset`/`org`/`site` 资产主数据模块、asset_id 主数据、Ant Design 前端骨架 | 已完成 |
-| P2 | `ipam`/`topology` 网络资源迁移、拓扑基础页面 | 进行中（本批） |
-| P2 | `ipam`/`topology` 网络资源迁移与拓扑 | 待启动 |
-| P3 | `monitoring`/`config`/`itsm`/`inspection` 监控与运维闭环 | 待启动 |
+| P2 | `ipam`/`topology` 网络资源迁移与拓扑 | 已完成 |
+| P3 | `monitoring`/`itsm` 监控告警与工单运维（config/inspection 列入后续批次） | 进行中（本批） |
 | P4 | `automation`/`inventory` 自动化执行与备件库存 | 待启动 |
 | P5 | `ai` 辅助能力与 GIS/大屏 | 待启动 |
 | P6 | 移动端扩展为现场巡检与工单处理 | 待启动 |
 | P7 | 旧数据迁移、生产化部署、备份恢复演练与验收 | 待启动 |
 
-旧 IPAM 能力（路口、地址池、VLAN、地址段、设备、批量导入、变更审批、Android 查询）在 P1–P2 期间保持可用，随新模块逐步迁移。
+旧 IPAM 能力（路口、地址池、VLAN、地址段、设备、批量导入、变更审批、Android 查询）在 P1–P3 期间保持可用，随新模块逐步迁移。
 
 ## 技术基线
 
@@ -108,6 +107,7 @@ Vite + React + TypeScript，使用 Keycloak `iao-web` 客户端以 OIDC PKCE 登
 - 现有页面（P0 保持可用）：平台概览、路口管理、自动规划、Sub 扩容与网络实施确认、地址池、VLAN、地址段、设备、批量导入、变更审批、审计日志、系统设置、全局搜索
 - P1 新增资产模块页面：组织与区域、路口与位置、分类与型号、资产台账（基于 Ant Design）
 - P2 新增网络模块页面：网络资源（地址池 / VLAN / 网段 / IP 地址）、拓扑（接口、链路与拓扑图）
+- P3 新增运维模块页面：设备状态（监控源 / 资产映射 / 状态快照）、实时告警、工单
 - 前端环境变量见 `frontend/.env.example`；`VITE_KEYCLOAK_URL` 需与根 `.env` 的 `KEYCLOAK_BASE_URL` 一致（本机为 `18083`）
 - Vite 将 `/api` 代理到 `http://127.0.0.1:8010`
 
@@ -125,6 +125,17 @@ Vite + React + TypeScript，使用 Keycloak `iao-web` 客户端以 OIDC PKCE 登
 - API：`/api/v1/ipam`（网络域、地址池、VLAN、网段、IP 绑定）与 `/api/v1/topology`（接口、链路、图形数据），详见 [网络资源与拓扑 API](docs/api/ipam-topology.md)
 - 数据模型与约束：详见 [网络资源与拓扑模型](docs/database/ipam-topology.md)
 - 新页面：`/network`（网络资源）、`/topology`（拓扑图与接口链路维护），旧 IPAM 页面继续可用
+
+## 监控、告警与工单（P3）
+
+- 数据库：新增 `monitoring` / `itsm` 两个 schema 与 6 张表，迁移 `0007_monitoring_itsm`
+- 监控接入：监控源（Zabbix / LibreNMS / SNMP / 人工上报）、资产映射、状态快照与设备在线总览
+- 告警闭环：按外部告警号幂等上报、确认、解决，转工单时同步生成事件记录，一个告警只允许转一次
+- 工单状态机：`OPEN → ASSIGNED → IN_PROGRESS → PENDING_VERIFY → CLOSED`，仅 `OPEN`/`ASSIGNED` 可取消，指派需处理人、关闭需处理结果
+- API：`/api/v1/monitoring`、`/api/v1/alerts`、`/api/v1/work-orders`，详见 [监控、告警与工单 API](docs/api/monitoring-itsm.md)
+- 数据模型与状态机：详见 [监控、告警与工单模型](docs/database/monitoring-itsm.md)
+- 新页面：`/monitoring`（设备状态）、`/alerts`（实时告警）、`/work-orders`（工单）
+- 种子数据内置 `MANUAL` 人工上报监控源，未接入外部监控系统时也可登记状态与告警
 
 ## Android 移动端
 

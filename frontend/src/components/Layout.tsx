@@ -32,6 +32,14 @@ const NAV_GROUPS = [
     ],
   },
   {
+    section: "运维",
+    items: [
+      { to: "/monitoring", label: "设备状态" },
+      { to: "/alerts", label: "实时告警" },
+      { to: "/work-orders", label: "工单" },
+    ],
+  },
+  {
     section: "资源",
     items: [
       { to: "/pools", label: "地址池" },

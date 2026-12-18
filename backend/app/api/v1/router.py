@@ -3,6 +3,7 @@
 from fastapi import APIRouter
 
 from app.api.v1 import (
+    alerts,
     assets,
     audit,
     auth,
@@ -13,6 +14,7 @@ from app.api.v1 import (
     intersections,
     ipam,
     models,
+    monitoring,
     network_resources,
     options,
     orgs,
@@ -22,6 +24,7 @@ from app.api.v1 import (
     system,
     topology,
     vlans,
+    work_orders,
 )
 
 api_router = APIRouter()
@@ -46,3 +49,6 @@ api_router.include_router(models.router)
 api_router.include_router(assets.router)
 api_router.include_router(network_resources.router)
 api_router.include_router(topology.router)
+api_router.include_router(monitoring.router)
+api_router.include_router(alerts.router)
+api_router.include_router(work_orders.router)

@@ -18,6 +18,7 @@ from app.models import (
     DeviceModel,
     DeviceType,
     IpamNetworkDomain,
+    MonitorSource,
     NetworkDomain,
     Organization,
     Region,
@@ -66,6 +67,15 @@ ASSET_DEVICE_MODELS = [
     {"vendor": "Hikvision", "model": "iDS-TCV900-BE", "category": "CONTROL"},
     {"vendor": "Huawei", "model": "Atlas 500", "category": "SERVER"},
     {"vendor": "RoboEV", "model": "RR-80GHz", "category": "RADAR"},
+]
+
+MONITOR_SOURCES = [
+    {
+        "code": "MANUAL",
+        "name": "人工上报",
+        "source_type": "MANUAL",
+        "description": "运维人员手工登记设备状态与告警",
+    },
 ]
 
 SYSTEM_CONFIGS = [
@@ -242,6 +252,19 @@ def _seed_ipam_domains(db: Session) -> SeedResult:
     return result
 
 
+def _seed_monitor_sources(db: Session) -> SeedResult:
+    """内置人工上报监控源，保证无外部监控系统时也可登记状态与告警。"""
+    result = SeedResult()
+    for item in MONITOR_SOURCES:
+        if db.scalar(select(MonitorSource).where(MonitorSource.code == item["code"])):
+            result.skipped += 1
+            continue
+        db.add(MonitorSource(**item))
+        result.created += 1
+    db.flush()
+    return result
+
+
 def _seed_system_configs(db: Session) -> SeedResult:
     result = SeedResult()
     for item in SYSTEM_CONFIGS:
@@ -265,6 +288,7 @@ def seed_all(db: Session) -> SeedResult:
         _seed_asset_categories,
         _seed_asset_device_models,
         _seed_ipam_domains,
+        _seed_monitor_sources,
         _seed_system_configs,
     ):
         result.merge(step(db))

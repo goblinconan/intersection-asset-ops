@@ -4,6 +4,7 @@ import { Route, Routes } from "react-router-dom";
 
 import { RequireAuth } from "./auth/RequireAuth";
 import Layout from "./components/Layout";
+import AlertsPage from "./pages/AlertsPage";
 import AssetsPage from "./pages/AssetsPage";
 import AuditLogsPage from "./pages/AuditLogsPage";
 import ChangeRequestsPage from "./pages/ChangeRequestsPage";
@@ -14,6 +15,7 @@ import ImportsPage from "./pages/ImportsPage";
 import IntersectionDetailPage from "./pages/IntersectionDetailPage";
 import IntersectionsPage from "./pages/IntersectionsPage";
 import ModelsPage from "./pages/ModelsPage";
+import MonitoringPage from "./pages/MonitoringPage";
 import NetworkResourcesPage from "./pages/NetworkResourcesPage";
 import NotFoundPage from "./pages/NotFoundPage";
 import OrgsPage from "./pages/OrgsPage";
@@ -26,6 +28,7 @@ import SubnetsPage from "./pages/SubnetsPage";
 import SystemSettingsPage from "./pages/SystemSettingsPage";
 import TopologyPage from "./pages/TopologyPage";
 import VlansPage from "./pages/VlansPage";
+import WorkOrdersPage from "./pages/WorkOrdersPage";
 
 export default function App() {
   return (
@@ -50,6 +53,9 @@ export default function App() {
               <Route path="assets" element={<AssetsPage />} />
               <Route path="network" element={<NetworkResourcesPage />} />
               <Route path="topology" element={<TopologyPage />} />
+              <Route path="monitoring" element={<MonitoringPage />} />
+              <Route path="alerts" element={<AlertsPage />} />
+              <Route path="work-orders" element={<WorkOrdersPage />} />
               <Route path="imports" element={<ImportsPage />} />
               <Route path="change-requests" element={<ChangeRequestsPage />} />
               <Route path="audit-logs" element={<AuditLogsPage />} />
