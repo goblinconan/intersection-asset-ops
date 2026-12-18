@@ -13,8 +13,8 @@ android {
         applicationId = "com.tj.ipam"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "0.2.0"
+        versionCode = 3
+        versionName = "1.0.0"
 
         // 模拟器通过 10.0.2.2 访问宿主机；真机联调可用 -Piao.apiBaseUrl 覆盖
         val apiBaseUrl = (project.findProperty("iao.apiBaseUrl") as String?) ?: "http://10.0.2.2:8010/api/v1/"

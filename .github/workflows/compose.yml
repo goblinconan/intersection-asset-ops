@@ -18,7 +18,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: 校验 compose 语法与变量
-        run: docker compose -f deploy/docker-compose.dev.yml --env-file .env.example config -q
+        run: |
+          docker compose -f deploy/docker-compose.dev.yml --env-file .env.example config -q
+          docker compose -f deploy/docker-compose.prod.yml --env-file deploy/env.prod.example config -q
+      - name: 校验运维脚本语法
+        run: |
+          for script in scripts/*.sh; do bash -n "$script"; done
       - name: 校验 Keycloak realm 为合法 JSON
         run: python3 -c "import json,pathlib; json.loads(pathlib.Path('deploy/keycloak/realm-export.json').read_text(encoding='utf-8'))"
       - name: 校验初始化 SQL 可执行（PostGIS + 扩展）

@@ -2,7 +2,7 @@
 
 以 900 个交通路口为一期规划规模，统一管理网络设备、服务器与工控机、交通信号控制设备、摄像机与视频设备、雷达与检测设备及其他 IoT 设备的资产主数据、网络资源、拓扑、监控、配置、工单、巡检、自动化与移动运维。
 
-本仓库由既有 IPAM 工程升级而来（保留提交历史），当前处于 **P6：移动端现场巡检与工单处理** 阶段。
+本仓库由既有 IPAM 工程升级而来（保留提交历史），当前处于 **P7：旧数据迁移、生产化部署、备份恢复演练与验收**，版本 **1.0.0**。
 
 ## 当前进度
 
@@ -14,8 +14,8 @@
 | P3 | `monitoring`/`itsm` 监控告警与工单运维（config/inspection 列入后续批次） | 已完成 |
 | P4 | `automation`/`inventory` 自动化执行审批与备件库存 | 已完成 |
 | P5 | `ai` 规则引擎辅助建议与 GIS/运行大屏 | 已完成 |
-| P6 | 移动端扩展为现场巡检与工单处理 | 进行中（本批） |
-| P7 | 旧数据迁移、生产化部署、备份恢复演练与验收 | 待启动 |
+| P6 | 移动端扩展为现场巡检与工单处理 | 已完成 |
+| P7 | 旧数据迁移、生产化部署、备份恢复演练与验收 | 已完成（本批） |
 
 旧 IPAM 能力（路口、地址池、VLAN、地址段、设备、批量导入、变更审批、Android 查询）在 P1–P5 期间保持可用，随新模块逐步迁移。
 
@@ -46,7 +46,7 @@
 | RabbitMQ（预留，P3） | 5673 / 15673 |
 | Redis（预留，P3） | 6380 |
 | MinIO（预留，P4） | 9010 / 9011 |
-| Nginx 统一入口（预留，P7） | 8090 |
+| Nginx 统一入口 | 8090 |
 
 ## 环境要求
 
@@ -173,6 +173,15 @@ Vite + React + TypeScript，使用 Keycloak `iao-web` 客户端以 OIDC PKCE 登
 - 种子内置「路口设备月度巡检」计划（6 个检查项）
 - Android 新增「巡检」「工单」两个页签：巡检列表与逐项提交、异常转工单、工单指派/开始/提交验收/关闭
 
+## 生产化部署、迁移与备份（P7）
+
+- 生产编排：`deploy/docker-compose.prod.yml`（db / keycloak / migrate / api / gateway），Nginx 统一入口 8090
+- 内外地址分离：API 以 `http://keycloak:8080` 取 JWKS，令牌 `iss` 使用 `KEYCLOAK_ISSUER_URL` 对外地址
+- 旧数据迁移：`python -m app.tools.legacy_migration apply|verify`，逐表核对 14 项并输出 JSON 报告
+- 备份恢复：`make backup` / `make restore`，pg_dump 全量 + SHA256 + 逐表行数清单，默认恢复到演练库
+- 冒烟与验收：`make smoke` 覆盖入口、探针、认证与 P1–P7 只读接口
+- 文档：[生产部署](file:///home/archuser/projects/intersection-asset-ops/docs/deployment/production.md)、[旧数据迁移](file:///home/archuser/projects/intersection-asset-ops/docs/operations/legacy-migration.md)、[备份与恢复](file:///home/archuser/projects/intersection-asset-ops/docs/operations/backup-restore.md)、[P7 验收](file:///home/archuser/projects/intersection-asset-ops/docs/acceptance/p7-acceptance.md)
+
 ## Android 移动端
 
 `android/` 为 Kotlin + Jetpack Compose 工程，P6 起从只读查询扩展为现场巡检与工单处理。
@@ -196,6 +205,11 @@ Vite + React + TypeScript，使用 Keycloak `iao-web` 客户端以 OIDC PKCE 登
 | `make web-install` / `make web` / `make web-build` | 安装依赖 / 启动 Web / 构建 Web |
 | `make web-lint` / `make web-test` | 前端 ESLint / Vitest |
 | `make android-build` / `make android-test` | 构建 Debug APK / 运行 Android 单元测试 |
+| `make prod-up` / `make prod-down` | 构建并启停生产栈（统一入口 8090） |
+| `make prod-config` / `make prod-ps` | 校验生产 compose / 查看生产栈状态 |
+| `make prod-seed` | 生产库写入基础字典（幂等） |
+| `make backup` / `make restore` | 备份生产库 / 恢复到演练库并核对 |
+| `make smoke` | 对 `http://127.0.0.1:8090` 执行部署冒烟 |
 | `make test` | 运行后端测试 |
 | `make lint` / `make fmt` | ruff 检查 / 格式化 |
 | `make check` | lint + test |
@@ -205,9 +219,11 @@ Vite + React + TypeScript，使用 Keycloak `iao-web` 客户端以 OIDC PKCE 登
 ```
 backend/     FastAPI 应用、迁移、测试（P0 起新增 app/{common,modules,integrations,workers} 骨架）
 database/    PostgreSQL 初始化脚本（扩展安装）
-deploy/      docker-compose、Keycloak realm
+deploy/      docker-compose（dev/prod）、Keycloak realm、Nginx 入口
 frontend/    React 管理端
 android/     Kotlin Compose 移动端
+scripts/     迁移演练、备份恢复、部署冒烟脚本
+reports/     迁移核对报告输出（不入库）
 docs/        需求、架构、数据库、API、安全、部署、集成、运维、测试、验收、审计
 .github/     CI 质量门禁（backend / frontend / android / compose）
 ```
@@ -215,7 +231,11 @@ docs/        需求、架构、数据库、API、安全、部署、集成、运�
 ## 文档索引
 
 - [基线审计报告](file:///home/archuser/projects/intersection-asset-ops/docs/audit/baseline-audit.md)
-- `docs/requirements`、`docs/architecture`、`docs/database`、`docs/api`、`docs/security`、`docs/deployment`、`docs/integration`、`docs/operations`、`docs/testing`、`docs/acceptance`（P1 起逐步填充）
+- [生产部署](file:///home/archuser/projects/intersection-asset-ops/docs/deployment/production.md)
+- [旧数据迁移与核对](file:///home/archuser/projects/intersection-asset-ops/docs/operations/legacy-migration.md)
+- [备份与恢复](file:///home/archuser/projects/intersection-asset-ops/docs/operations/backup-restore.md)
+- [P7 验收记录](file:///home/archuser/projects/intersection-asset-ops/docs/acceptance/p7-acceptance.md)
+- 其余 `docs/requirements`、`docs/architecture`、`docs/database`、`docs/api`、`docs/security`、`docs/integration`、`docs/testing` 按批次逐步填充
 
 ## 交付边界
 

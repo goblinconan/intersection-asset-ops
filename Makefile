@@ -1,5 +1,7 @@
 SHELL := /bin/bash
 COMPOSE := docker compose -f deploy/docker-compose.dev.yml --env-file .env
+PROD_ENV := deploy/.env.prod
+PROD_COMPOSE := docker compose -f deploy/docker-compose.prod.yml --env-file $(PROD_ENV)
 BACKEND := backend
 FRONTEND := frontend
 ANDROID := android
@@ -15,7 +17,7 @@ KEYCLOAK_DEV_PASSWORD ?= Ipam@12345
 
 .DEFAULT_GOAL := help
 
-.PHONY: help env install dev-up dev-down dev-logs auth-logs migrate migrate-down revision seed api test lint fmt check token web-install web web-build web-lint web-test android-build android-test
+.PHONY: help env install dev-up dev-down dev-logs auth-logs migrate migrate-down revision seed api test lint fmt check token web-install web web-build web-lint web-test android-build android-test prod-env prod-config prod-up prod-down prod-ps prod-logs prod-seed backup restore smoke
 
 help:
 	@echo "IAOMP 开发命令"
@@ -38,6 +40,16 @@ help:
 	@echo "  make web-test      前端单元测试（vitest）"
 	@echo "  make android-build 构建 Android Debug APK（需 JDK 17 与 ANDROID_HOME）"
 	@echo "  make android-test  运行 Android 单元测试"
+	@echo "  make prod-env      复制 deploy/env.prod.example 为 deploy/.env.prod"
+	@echo "  make prod-config   校验生产 compose 配置"
+	@echo "  make prod-up       构建并启动生产栈（统一入口 8090）"
+	@echo "  make prod-down     停止生产栈"
+	@echo "  make prod-ps       查看生产栈状态"
+	@echo "  make prod-logs     查看生产栈日志"
+	@echo "  make prod-seed     写入基础字典数据（幂等）"
+	@echo "  make backup        备份生产库到 backups/（pg_dump + 校验和）"
+	@echo "  make restore       从备份恢复（默认恢复到演练库并核对）"
+	@echo "  make smoke         对 BASE_URL 执行接口冒烟（默认生产入口）"
 	@echo "  make test          运行后端测试"
 	@echo "  make lint          ruff 检查"
 	@echo "  make fmt           ruff 格式化"
@@ -129,3 +141,44 @@ fmt:
 	cd $(BACKEND) && uv run ruff format .
 
 check: lint test
+
+# ===== 生产部署（P7） =====
+prod-env:
+	@test -f $(PROD_ENV) || (cp deploy/env.prod.example $(PROD_ENV) && \
+		echo "$(PROD_ENV) 已创建，请修改其中的口令与对外地址后重试" && exit 1)
+
+prod-config: prod-env
+	$(PROD_COMPOSE) config -q
+	@echo "生产 compose 配置校验通过"
+
+prod-up: prod-env
+	$(PROD_COMPOSE) up -d --build --remove-orphans
+	@echo "等待统一入口就绪..."
+	@PORT=$$(sed -n 's/^GATEWAY_PORT=//p' $(PROD_ENV) | tail -n 1); PORT=$${PORT:-8090}; \
+	for i in $$(seq 1 60); do \
+		if curl -fsS http://127.0.0.1:$$PORT/healthz >/dev/null 2>&1; then \
+			echo "统一入口就绪：http://127.0.0.1:$$PORT"; exit 0; \
+		fi; sleep 2; \
+	done; echo "入口启动超时，请执行 make prod-logs 查看"; exit 1
+
+prod-down:
+	$(PROD_COMPOSE) down
+
+prod-ps: prod-env
+	$(PROD_COMPOSE) ps
+
+prod-logs: prod-env
+	$(PROD_COMPOSE) logs -f --tail=100
+
+prod-seed: prod-env
+	$(PROD_COMPOSE) exec api python -m app.seeds
+
+# ===== 备份恢复与冒烟（P7） =====
+backup:
+	bash scripts/backup.sh
+
+restore:
+	bash scripts/restore.sh $(if $(BACKUP),--backup "$(BACKUP)") $(if $(TARGET),--target "$(TARGET)")
+
+smoke:
+	bash scripts/smoke.sh $(if $(BASE_URL),--base-url "$(BASE_URL)")

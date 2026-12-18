@@ -22,7 +22,7 @@ class Settings(BaseSettings):
 
     app_name: str = "IAOMP"
     app_env: str = "local"
-    app_version: str = "0.1.0"
+    app_version: str = "1.0.0"
     log_level: str = "INFO"
     api_v1_prefix: str = "/api/v1"
     # 环境变量以逗号分隔，禁用 pydantic-settings 的 JSON 预解析
@@ -37,6 +37,8 @@ class Settings(BaseSettings):
     # ===== Keycloak / OIDC =====
     auth_enabled: bool = True
     keycloak_base_url: str = "http://127.0.0.1:18083"
+    # 令牌 iss 的对外地址；生产环境 API 以容器内地址取 JWKS，而 iss 为统一入口地址
+    keycloak_issuer_url: str | None = None
     keycloak_realm: str = "intersection-asset-ops"
     # Web 客户端 ID：资源角色也按该客户端读取
     keycloak_client_id: str = "iao-web"
@@ -57,6 +59,11 @@ class Settings(BaseSettings):
     def strip_base_url(cls, value: str) -> str:
         return value.rstrip("/")
 
+    @field_validator("keycloak_issuer_url")
+    @classmethod
+    def strip_issuer_url(cls, value: str | None) -> str | None:
+        return value.rstrip("/") if value else None
+
     @model_validator(mode="after")
     def guard_auth_enabled(self) -> "Settings":
         # 认证只能在本地/测试环境关闭，避免误配置导致生产裸奔
@@ -66,11 +73,17 @@ class Settings(BaseSettings):
 
     @property
     def keycloak_issuer(self) -> str:
+        if self.keycloak_issuer_url:
+            return self.keycloak_issuer_url
         return f"{self.keycloak_base_url}/realms/{self.keycloak_realm}"
 
     @property
     def keycloak_jwks_url(self) -> str:
-        return f"{self.keycloak_issuer}/protocol/openid-connect/certs"
+        # JWKS 始终从 base_url 获取；iss 可能被配置为对外地址
+        return (
+            f"{self.keycloak_base_url}/realms/{self.keycloak_realm}"
+            "/protocol/openid-connect/certs"
+        )
 
     @field_validator("database_url")
     @classmethod

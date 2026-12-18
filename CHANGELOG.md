@@ -1,5 +1,35 @@
 # 变更记录
 
+## 1.0.0 — P7 旧数据迁移、生产化部署与验收
+
+### 新增
+
+- 生产编排 `deploy/docker-compose.prod.yml`：PostGIS、Keycloak（独立 PostgreSQL 库）、一次性 `migrate`、API 与统一入口，仅入口暴露 `127.0.0.1:8090`。
+- Nginx 统一入口镜像：构建 Web 静态资源并提供 `/api`、`/realms`、`/resources` 反向代理，包含 gzip、静态资源长缓存、SPA 回退与安全响应头。
+- 后端生产镜像 `backend/Dockerfile`：Python 3.13 + uv 锁定依赖，内置 `/health` 容器健康检查。
+- Keycloak 首次初始化创建独立库（`database/init/02-create-keycloak-db.sql`），认证数据与业务数据隔离。
+- 旧数据迁移核对工具 `app.services.migrations.legacy_verify` 与命令行 `app.tools.legacy_migration`：14 项逐表核对，输出 JSON 报告，缺失即失败退出。
+- 迁移演练脚本 `scripts/p7_migration_drill.sh`：旧库转储 → 独立演练库恢复 → Alembic 升级 → `alembic check` → 核对报告。
+- 备份脚本 `scripts/backup.sh`：pg_dump 全量、SHA256、逐表行数清单、`backup_records` 登记与保留期清理。
+- 恢复脚本 `scripts/restore.sh`：校验校验和、默认恢复到演练库、逐表行数与迁移版本核对，覆盖生产库需显式授权。
+- 部署冒烟脚本 `scripts/smoke.sh`：入口、健康探针、OIDC、令牌、P1–P7 只读接口与前端首页。
+- 新增部署与运维文档：`docs/deployment/production.md`、`docs/operations/legacy-migration.md`、`docs/operations/backup-restore.md`、`docs/acceptance/p7-acceptance.md`。
+
+### 变更
+
+- 新增 `KEYCLOAK_ISSUER_URL`：区分令牌 `iss`（对外统一入口）与 JWKS 拉取地址（容器内网），生产 API 不再依赖对外地址访问 Keycloak。
+- `iao-web` 客户端回跳地址补充 `8090` 入口；开发环境 `5174` 保持可用。
+- `Makefile` 新增 `prod-*`、`backup`、`restore`、`smoke` 目标。
+- compose CI 增加生产编排校验与运维脚本语法检查。
+- 版本统一升级为 `1.0.0`（后端、前端、Android `versionName`、镜像标签）。
+
+### 已知限制
+
+- 生产入口默认监听回环地址，TLS 与公网暴露由宿主 Nginx/负载均衡承担，compose 未内置证书管理。
+- Keycloak 管理控制台未通过统一入口暴露，需运维通道访问。
+- 备份为单机本地目录，异地容灾需自行同步到对象存储或备份服务器。
+- 旧库切换后保留只读，历史导入任务、变更审批与审计不迁移，仍在旧系统查询。
+
 ## 0.8.0 — P6 现场巡检与移动工单
 
 ### 新增
