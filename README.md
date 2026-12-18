@@ -189,6 +189,7 @@ Vite + React + TypeScript，使用 Keycloak `iao-web` 客户端以 OIDC PKCE 登
 - 登录：Keycloak OIDC 授权码 + PKCE（client `iao-android`，回调 `com.tj.ipam://oauth2redirect`）
 - 构建：`make android-build` 生成 `app/build/outputs/apk/debug/app-debug.apk`，`make android-test` 运行单元测试
 - 联调地址：模拟器默认 API `http://10.0.2.2:8010/api/v1/`、认证 `http://10.0.2.2:18083/realms/intersection-asset-ops`；可用 `-Piao.apiBaseUrl=... -Piao.oidcIssuer=...` 覆盖
+- 本地联调时令牌 `iss` 为模拟器地址，后端需以 `KEYCLOAK_ISSUER_URL=http://10.0.2.2:18083/realms/intersection-asset-ops` 启动，否则移动端会提示「访问令牌无效或已过期」
 - 页签：总览、巡检、工单、路口、设备、搜索；地址段仍可从路口详情、总览与搜索结果进入
 - 包名与回调 scheme 保持 `com.tj.ipam` 以兼容 Keycloak 客户端配置，应用显示名改为「IAOMP 现场运维」
 

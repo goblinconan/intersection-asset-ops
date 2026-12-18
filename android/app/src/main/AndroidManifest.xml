@@ -12,21 +12,15 @@
         android:theme="@style/Theme.Ipam"
         android:usesCleartextTraffic="true">
 
+        <!-- AppAuth 通过 RedirectUriReceiverActivity 接收 com.tj.ipam:// 回调，
+             MainActivity 使用 singleTop 以便 onNewIntent 拿到授权结果 -->
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:launchMode="singleTask">
+            android:launchMode="singleTop">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-            <intent-filter>
-                <action android:name="android.intent.action.VIEW" />
-                <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
-                <data
-                    android:host="oauth2redirect"
-                    android:scheme="com.tj.ipam" />
             </intent-filter>
         </activity>
     </application>

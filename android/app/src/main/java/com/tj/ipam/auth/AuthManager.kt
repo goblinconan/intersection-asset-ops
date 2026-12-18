@@ -12,12 +12,16 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.suspendCancellableCoroutine
+import net.openid.appauth.AppAuthConfiguration
 import net.openid.appauth.AuthorizationException
 import net.openid.appauth.AuthorizationRequest
 import net.openid.appauth.AuthorizationResponse
 import net.openid.appauth.AuthorizationService
 import net.openid.appauth.AuthorizationServiceConfiguration
 import net.openid.appauth.ResponseTypeValues
+import net.openid.appauth.connectivity.ConnectionBuilder
+import java.net.HttpURLConnection
+import java.net.URL
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
@@ -31,7 +35,15 @@ class AuthManager(context: Context) : TokenProvider {
 
     private val appContext = context.applicationContext
     private val prefs = appContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-    private val authService = AuthorizationService(appContext)
+    private val authService = AuthorizationService(
+        appContext,
+        // 调试包允许访问模拟器回环地址的 HTTP 认证服务；正式包只接受 HTTPS
+        if (BuildConfig.DEBUG) {
+            AppAuthConfiguration.Builder().setConnectionBuilder(DevConnectionBuilder).build()
+        } else {
+            AppAuthConfiguration.DEFAULT
+        },
+    )
 
     private val configuration = AuthorizationServiceConfiguration(
         Uri.parse("${BuildConfig.OIDC_ISSUER}/protocol/openid-connect/auth"),
@@ -57,11 +69,15 @@ class AuthManager(context: Context) : TokenProvider {
         )
             .setScope("openid profile email")
             .build()
+        // 结果必须回到当前 Activity，AppAuth 会把授权响应写入该 PendingIntent 的目标 Intent
+        val resultIntent = Intent(activity, activity.javaClass).apply {
+            addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+        }
         val pendingIntent = PendingIntent.getActivity(
             activity,
             0,
-            authService.getAuthorizationRequestIntent(request),
-            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            resultIntent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE,
         )
         authService.performAuthorizationRequest(request, pendingIntent)
     }
@@ -133,5 +149,26 @@ class AuthManager(context: Context) : TokenProvider {
     private companion object {
         const val PREFS_NAME = "ipam.auth"
         const val KEY_AUTH_STATE = "auth_state"
+    }
+}
+
+/**
+ * 调试环境连接器：AppAuth 默认拒绝 HTTP，此处仅对模拟器与本机回环地址放开，
+ * 其余地址仍要求 HTTPS，避免正式环境降级传输。
+ */
+private object DevConnectionBuilder : ConnectionBuilder {
+
+    private val localHosts = setOf("10.0.2.2", "127.0.0.1", "localhost", "::1")
+
+    override fun openConnection(uri: Uri): HttpURLConnection {
+        val scheme = uri.scheme?.lowercase()
+        val allowed = scheme == "https" || (scheme == "http" && uri.host in localHosts)
+        require(allowed) { "只允许 HTTPS，或调试环境下的本机 HTTP 地址" }
+        return (URL(uri.toString()).openConnection() as HttpURLConnection).apply {
+            connectTimeout = 15_000
+            readTimeout = 15_000
+            instanceFollowRedirects = false
+            setRequestProperty("User-Agent", "IAOMP-Android")
+        }
     }
 }
