@@ -1,0 +1,40 @@
+name: intersection-ipam-dev
+# 开发环境仅启动数据库；API 与 Web 在宿主机以热重载方式运行。
+# 端口 55433 规避本机 5432（jumpserver 容器）占用。
+
+services:
+  db:
+    image: postgres:17
+    container_name: ipam-dev-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-ipam}
+      POSTGRES_USER: ${POSTGRES_USER:-ipam}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ipam_dev_pwd}
+      POSTGRES_INITDB_ARGS: "--data-checksums"
+      TZ: Asia/Shanghai
+    ports:
+      - "127.0.0.1:${POSTGRES_PORT:-55433}:5432"
+    volumes:
+      - ipam_pgdata:/var/lib/postgresql/data
+      - ../database/init:/docker-entrypoint-initdb.d:ro
+    command:
+      - postgres
+      - -c
+      - max_connections=200
+      - -c
+      - shared_buffers=1GB
+      - -c
+      - log_min_duration_statement=500
+      - -c
+      - timezone=Asia/Shanghai
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ipam} -d ${POSTGRES_DB:-ipam}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+
+volumes:
+  ipam_pgdata:
+    name: ipam_pgdata
