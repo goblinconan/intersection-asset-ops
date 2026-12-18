@@ -2,7 +2,7 @@
 
 一期 900 个路口，单路口 60+ 设备，模块化单体 + PostgreSQL + React + Android。
 
-当前进度：**B0 工程底座**（其余批次按 B1~B7 推进，每批验收通过后再进入下一批）。
+当前进度：**B1 数据模型与迁移**（18 张核心业务表、Alembic 初始迁移、幂等基础数据；B2 起进入 IPAM 核心引擎）。
 
 ## 端口约定（本机已占用 80/443/8081/5432，故统一重映射）
 
@@ -35,6 +35,7 @@ cp .env.example .env          # 首次执行
 make install                  # 创建 backend/.venv 并安装依赖
 make dev-up                   # 启动开发数据库（PG17，127.0.0.1:55433）
 make migrate                  # Alembic 升级到最新版本
+make seed                     # 写入基础字典数据（幂等）
 make api                      # 启动 API：http://127.0.0.1:8000
 ```
 

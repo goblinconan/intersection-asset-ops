@@ -43,6 +43,7 @@ known-first-party = ["app"]
 testpaths = ["tests"]
 pythonpath = ["."]
 addopts = "-q --strict-markers"
+markers = ["db: 需要 PostgreSQL 的测试"]
 filterwarnings = ["error::DeprecationWarning:app.*"]
 
 [tool.coverage.run]

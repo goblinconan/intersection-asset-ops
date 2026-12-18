@@ -2,10 +2,19 @@
 
 from collections.abc import Iterator
 
-from sqlalchemy import create_engine, text
+from sqlalchemy import MetaData, create_engine, text
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
 from app.core.config import settings
+
+# 统一约束命名，保证 Alembic 自动比对与后续迁移稳定
+NAMING_CONVENTION = {
+    "ix": "ix_%(table_name)s_%(column_0_N_name)s",
+    "uq": "uq_%(table_name)s_%(column_0_N_name)s",
+    "ck": "ck_%(table_name)s_%(constraint_name)s",
+    "fk": "fk_%(table_name)s_%(column_0_name)s_%(referred_table_name)s",
+    "pk": "pk_%(table_name)s",
+}
 
 engine = create_engine(
     settings.database_url,
@@ -21,7 +30,9 @@ SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False, expi
 
 
 class Base(DeclarativeBase):
-    """所有 ORM 模型的基类。"""
+    """所有 ORM 模型的基类，带统一约束命名约定。"""
+
+    metadata = MetaData(naming_convention=NAMING_CONVENTION)
 
 
 def get_db() -> Iterator[Session]:
