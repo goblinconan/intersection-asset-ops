@@ -3,18 +3,25 @@ COMPOSE := docker compose -f deploy/docker-compose.dev.yml --env-file .env
 BACKEND := backend
 API_HOST ?= 127.0.0.1
 API_PORT ?= 8000
+KEYCLOAK_BASE ?= $(shell sed -n 's/^KEYCLOAK_BASE_URL=//p' .env 2>/dev/null | tail -n 1)
+KEYCLOAK_URL ?= $(if $(KEYCLOAK_BASE),$(KEYCLOAK_BASE),http://127.0.0.1:8082)
+KEYCLOAK_REALM ?= intersection-ipam
+KEYCLOAK_CLIENT ?= ipam-web
+KEYCLOAK_DEV_PASSWORD ?= Ipam@12345
 
 .DEFAULT_GOAL := help
 
-.PHONY: help env install dev-up dev-down dev-logs migrate migrate-down revision seed api test lint fmt check
+.PHONY: help env install dev-up dev-down dev-logs auth-logs migrate migrate-down revision seed api test lint fmt check token
 
 help:
 	@echo "Intersection IPAM 开发命令"
 	@echo "  make env           复制 .env.example 为 .env（已存在则跳过）"
 	@echo "  make install       安装后端依赖（uv，Python 3.13）"
-	@echo "  make dev-up        启动开发数据库（PG17 -> 127.0.0.1:55433）"
-	@echo "  make dev-down      停止开发数据库"
+	@echo "  make dev-up        启动开发数据库与 Keycloak（55433 / 8082）"
+	@echo "  make dev-down      停止开发依赖容器"
 	@echo "  make dev-logs      查看数据库日志"
+	@echo "  make auth-logs     查看 Keycloak 日志"
+	@echo "  make token u=NAME  获取开发用户令牌（默认密码 Ipam@12345）"
 	@echo "  make migrate       Alembic 升级到 head"
 	@echo "  make migrate-down  Alembic 回退到 base"
 	@echo "  make revision m=  生成迁移脚本"
@@ -36,15 +43,33 @@ dev-up: env
 	@echo "等待 PostgreSQL 就绪..."
 	@for i in $$(seq 1 30); do \
 		if $(COMPOSE) exec -T db pg_isready -U $${POSTGRES_USER:-ipam} -d $${POSTGRES_DB:-ipam} >/dev/null 2>&1; then \
-			echo "PostgreSQL 就绪：127.0.0.1:55433"; exit 0; \
+			echo "PostgreSQL 就绪：127.0.0.1:55433"; break; \
 		fi; sleep 1; \
-	done; echo "PostgreSQL 启动超时，请执行 make dev-logs 查看"; exit 1
+	done
+	@echo "等待 Keycloak 就绪（首次启动需初始化 realm）..."
+	@for i in $$(seq 1 60); do \
+		if curl -fsS $(KEYCLOAK_URL)/realms/$(KEYCLOAK_REALM)/.well-known/openid-configuration >/dev/null 2>&1; then \
+			echo "Keycloak 就绪：$(KEYCLOAK_URL)（realm: $(KEYCLOAK_REALM)）"; exit 0; \
+		fi; sleep 2; \
+	done; echo "Keycloak 启动超时，请执行 make auth-logs 查看"; exit 1
 
 dev-down:
 	$(COMPOSE) down
 
 dev-logs:
 	$(COMPOSE) logs -f --tail=100 db
+
+auth-logs:
+	$(COMPOSE) logs -f --tail=100 keycloak
+
+token: env
+	@test -n "$(u)" || (echo "用法：make token u=planner（可用用户：admin/sysadmin/planner/ops/approver/viewer）" && exit 1)
+	@curl -s -X POST $(KEYCLOAK_URL)/realms/$(KEYCLOAK_REALM)/protocol/openid-connect/token \
+		-H 'Content-Type: application/x-www-form-urlencoded' \
+		-d grant_type=password \
+		-d client_id=$(KEYCLOAK_CLIENT) \
+		-d username=$(u) \
+		-d password=$(KEYCLOAK_DEV_PASSWORD)
 
 migrate: env
 	cd $(BACKEND) && uv run alembic upgrade head

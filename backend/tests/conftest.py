@@ -4,6 +4,8 @@ import os
 
 # 必须在导入应用前设置，避免加载 local 环境配置
 os.environ.setdefault("APP_ENV", "test")
+# 测试默认关闭鉴权，鉴权用例通过覆盖依赖与开关单独验证
+os.environ.setdefault("AUTH_ENABLED", "false")
 
 import pytest
 from fastapi.testclient import TestClient

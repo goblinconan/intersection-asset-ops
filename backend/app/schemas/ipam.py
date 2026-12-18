@@ -23,7 +23,6 @@ class PlanRequest(BaseModel):
     reserved_count: int = Field(default=0, ge=0, le=30, description="网关之外的额外保留地址数")
     vlan_mode: Literal["AUTO", "EXPLICIT"] = "AUTO"
     vlan_id: int | None = Field(default=None, ge=1, le=4094, description="vlan_mode=EXPLICIT 时必填")
-    created_by: str | None = Field(default=None, max_length=100)
 
     @property
     def total_devices(self) -> int:
@@ -80,7 +79,6 @@ class SupplementRequest(BaseModel):
     device_count: int = Field(ge=1, le=10000, description="本次需要新增承载的设备数量")
     growth_rate: float | None = Field(default=None, ge=0, le=1)
     reason: str = Field(min_length=2, max_length=500, description="扩容原因，写入地址段说明与审计日志")
-    created_by: str | None = Field(default=None, max_length=100)
 
 
 class ActivationRequest(BaseModel):
@@ -88,5 +86,4 @@ class ActivationRequest(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    operator: str | None = Field(default=None, max_length=100)
     note: str | None = Field(default=None, max_length=500, description="实施说明，写入审计日志")

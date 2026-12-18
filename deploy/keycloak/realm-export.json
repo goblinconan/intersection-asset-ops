@@ -1,0 +1,225 @@
+{
+  "realm": "intersection-ipam",
+  "enabled": true,
+  "displayName": "Intersection IPAM",
+  "displayNameHtml": "智慧交通路口 IPAM",
+  "sslRequired": "external",
+  "registrationAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": false,
+  "editUsernameAllowed": false,
+  "rememberMe": false,
+  "verifyEmail": false,
+  "accessTokenLifespan": 900,
+  "accessTokenLifespanForImplicitFlow": 900,
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 36000,
+  "bruteForceProtected": true,
+  "failureFactor": 5,
+  "passwordPolicy": "length(8) and digits(1) and upperCase(1)",
+  "roles": {
+    "realm": [
+      {
+        "name": "SUPER_ADMIN",
+        "description": "超级管理员：全部功能与系统配置"
+      },
+      {
+        "name": "SYSTEM_ADMIN",
+        "description": "系统管理员：用户授权与业务配置"
+      },
+      {
+        "name": "PLANNER",
+        "description": "网络规划人员：路口规划、IP 与 VLAN 分配"
+      },
+      {
+        "name": "OPS",
+        "description": "运维人员：查询、设备 IP 维护、网络实施确认"
+      },
+      {
+        "name": "APPROVER",
+        "description": "审核人员：审批 IP 规划和变更"
+      },
+      {
+        "name": "VIEWER",
+        "description": "普通用户：只读查询"
+      }
+    ]
+  },
+  "clients": [
+    {
+      "clientId": "ipam-web",
+      "name": "IPAM Web 管理端",
+      "description": "React 管理端，OIDC Authorization Code + PKCE",
+      "enabled": true,
+      "publicClient": true,
+      "protocol": "openid-connect",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false,
+      "fullScopeAllowed": true,
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:5173/*##http://127.0.0.1:5173/*"
+      },
+      "redirectUris": [
+        "http://localhost:5173/*",
+        "http://127.0.0.1:5173/*"
+      ],
+      "webOrigins": [
+        "http://localhost:5173",
+        "http://127.0.0.1:5173"
+      ],
+      "protocolMappers": [
+        {
+          "name": "ipam-api-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.custom.audience": "ipam-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    },
+    {
+      "clientId": "ipam-android",
+      "name": "IPAM Android 查询端",
+      "description": "Jetpack Compose 查询端，OIDC Authorization Code + PKCE",
+      "enabled": true,
+      "publicClient": true,
+      "protocol": "openid-connect",
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false,
+      "fullScopeAllowed": true,
+      "attributes": {
+        "pkce.code.challenge.method": "S256"
+      },
+      "redirectUris": [
+        "com.tj.ipam://oauth2redirect",
+        "http://localhost/*"
+      ],
+      "webOrigins": [
+        "com.tj.ipam://oauth2redirect"
+      ],
+      "protocolMappers": [
+        {
+          "name": "ipam-api-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "included.custom.audience": "ipam-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false",
+            "introspection.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "admin",
+      "enabled": true,
+      "email": "admin@ipam.local",
+      "emailVerified": true,
+      "firstName": "超级",
+      "lastName": "管理员",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Ipam@12345",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["SUPER_ADMIN"]
+    },
+    {
+      "username": "sysadmin",
+      "enabled": true,
+      "email": "sysadmin@ipam.local",
+      "emailVerified": true,
+      "firstName": "系统",
+      "lastName": "管理员",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Ipam@12345",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["SYSTEM_ADMIN"]
+    },
+    {
+      "username": "planner",
+      "enabled": true,
+      "email": "planner@ipam.local",
+      "emailVerified": true,
+      "firstName": "网络",
+      "lastName": "规划员",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Ipam@12345",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["PLANNER"]
+    },
+    {
+      "username": "ops",
+      "enabled": true,
+      "email": "ops@ipam.local",
+      "emailVerified": true,
+      "firstName": "运维",
+      "lastName": "工程师",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Ipam@12345",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["OPS"]
+    },
+    {
+      "username": "approver",
+      "enabled": true,
+      "email": "approver@ipam.local",
+      "emailVerified": true,
+      "firstName": "审核",
+      "lastName": "人员",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Ipam@12345",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["APPROVER"]
+    },
+    {
+      "username": "viewer",
+      "enabled": true,
+      "email": "viewer@ipam.local",
+      "emailVerified": true,
+      "firstName": "只读",
+      "lastName": "用户",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "Ipam@12345",
+          "temporary": false
+        }
+      ],
+      "realmRoles": ["VIEWER"]
+    }
+  ]
+}

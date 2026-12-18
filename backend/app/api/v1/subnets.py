@@ -5,7 +5,9 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
+from app.api.deps import require_roles
 from app.core.errors import NotFoundError
+from app.core.security import OPERATION_ROLES, PLANNING_ROLES, UserContext
 from app.db import get_db
 from app.models import Intersection, IntersectionNetwork, Subnet
 from app.schemas.ipam import ActivationRequest, SupplementRequest
@@ -26,6 +28,7 @@ def add_supplement(
     payload: SupplementRequest,
     dry_run: bool = Query(default=False, description="仅预览扩容方案，不落库"),
     db: Session = Depends(get_db),
+    user: UserContext = Depends(require_roles(*PLANNING_ROLES)),
 ) -> dict:
     subnet = db.get(Subnet, subnet_id)
     if subnet is None:
@@ -57,11 +60,11 @@ def add_supplement(
         network=network,
         plan=plan,
         reason=payload.reason,
-        created_by=payload.created_by,
+        created_by=user.username,
     )
     record_audit(
         db,
-        operator=payload.created_by,
+        operator=user.username,
         operation_type="EXPAND",
         business_type="subnet",
         business_id=str(created.id),
@@ -93,6 +96,7 @@ def activate(
     subnet_id: UUID,
     payload: ActivationRequest,
     db: Session = Depends(get_db),
+    user: UserContext = Depends(require_roles(*OPERATION_ROLES)),
 ) -> dict:
     subnet = db.get(Subnet, subnet_id)
     if subnet is None:
@@ -101,7 +105,7 @@ def activate(
     network = activate_subnet(db, subnet)
     record_audit(
         db,
-        operator=payload.operator,
+        operator=user.username,
         operation_type="UPDATE",
         business_type="subnet",
         business_id=str(subnet.id),

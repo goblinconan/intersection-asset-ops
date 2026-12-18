@@ -1,6 +1,7 @@
 name: intersection-ipam-dev
-# 开发环境仅启动数据库；API 与 Web 在宿主机以热重载方式运行。
-# 端口 55433 规避本机 5432（jumpserver 容器）占用。
+# 开发环境启动数据库与 Keycloak；API 与 Web 在宿主机以热重载方式运行。
+# 端口 55433 规避本机 5432（jumpserver 容器）占用；Keycloak 使用 8082。
+# Keycloak 使用 start-dev + 每次启动导入 realm，dev-file 数据不挂载，重启即恢复初始账号。
 
 services:
   db:
@@ -34,6 +35,27 @@ services:
       timeout: 3s
       retries: 20
       start_period: 10s
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.1
+    container_name: ipam-dev-keycloak
+    restart: unless-stopped
+    command:
+      - start-dev
+      - --import-realm
+      - --http-port=8080
+      - --hostname-strict=false
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-change_me_keycloak}
+      KC_HEALTH_ENABLED: "true"
+      KC_LOG_LEVEL: INFO
+      TZ: Asia/Shanghai
+    ports:
+      - "127.0.0.1:${KEYCLOAK_PORT:-8082}:8080"
+    volumes:
+      # realm 导入目录：启动时自动创建 intersection-ipam 域、角色、客户端与开发用户
+      - ./keycloak:/opt/keycloak/data/import:ro
 
 volumes:
   ipam_pgdata:

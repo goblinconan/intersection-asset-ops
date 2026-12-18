@@ -138,7 +138,7 @@ def test_supplement_and_activate_api(db_session: Session, api: TestClient) -> No
 
     created = api.post(
         f"{API}/subnets/{subnet.id}/supplements",
-        json={"device_count": 5, "reason": "新增电子警察", "created_by": "tester"},
+        json={"device_count": 5, "reason": "新增电子警察"},
     )
     assert created.status_code == 200
     created_data = created.json()
@@ -146,7 +146,7 @@ def test_supplement_and_activate_api(db_session: Session, api: TestClient) -> No
     assert created_data["vlan"]["vlan_id"] == 100
 
     sub_id = uuid.UUID(created_data["created"]["subnet_id"])
-    activated = api.post(f"{API}/subnets/{sub_id}/activate", json={"operator": "tester"})
+    activated = api.post(f"{API}/subnets/{sub_id}/activate", json={})
     assert activated.status_code == 200
     assert activated.json()["status"] == "ACTIVE"
 

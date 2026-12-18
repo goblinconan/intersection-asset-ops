@@ -26,10 +26,27 @@ class AppError(Exception):
     code = "APP_ERROR"
     status_code = HTTP_400_BAD_REQUEST
 
-    def __init__(self, message: str, *, details: Any = None) -> None:
+    def __init__(
+        self,
+        message: str,
+        *,
+        details: Any = None,
+        headers: dict[str, str] | None = None,
+    ) -> None:
         super().__init__(message)
         self.message = message
         self.details = details
+        self.headers = headers
+
+
+class UnauthorizedError(AppError):
+    code = "UNAUTHORIZED"
+    status_code = 401
+
+
+class ForbiddenError(AppError):
+    code = "FORBIDDEN"
+    status_code = 403
 
 
 class NotFoundError(AppError):
@@ -64,6 +81,7 @@ def register_exception_handlers(app: FastAPI) -> None:
         return JSONResponse(
             status_code=exc.status_code,
             content=error_body(exc.code, exc.message, exc.details),
+            headers=exc.headers,
         )
 
     @app.exception_handler(RequestValidationError)

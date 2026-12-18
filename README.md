@@ -2,7 +2,7 @@
 
 一期 900 个路口，单路口 60+ 设备，模块化单体 + PostgreSQL + React + Android。
 
-当前进度：**B1 数据模型与迁移**（18 张核心业务表、Alembic 初始迁移、幂等基础数据；B2 起进入 IPAM 核心引擎）。
+当前进度：**B3 Keycloak 统一认证与 RBAC**（B2 已完成 IPAM 自动规划、VLAN 分配与 Sub 扩容；B3 接入 OIDC/JWT、角色守卫与 `/auth/me`）。
 
 ## 端口约定（本机已占用 80/443/8081/5432，故统一重映射）
 
@@ -11,7 +11,7 @@
 | FastAPI（开发直连） | 8000 |
 | Web 开发服务（Vite） | 5173 |
 | PostgreSQL（容器映射） | 55433 |
-| Keycloak | 8082 |
+| Keycloak | 8082（本机 8082 被 nginx 占用时改用 18082，通过 `KEYCLOAK_PORT` 与 `KEYCLOAK_BASE_URL` 同步调整） |
 | Nginx 统一入口（生产形态） | 8090 |
 
 ## 环境要求
@@ -33,7 +33,7 @@
 ```bash
 cp .env.example .env          # 首次执行
 make install                  # 创建 backend/.venv 并安装依赖
-make dev-up                   # 启动开发数据库（PG17，127.0.0.1:55433）
+make dev-up                   # 启动开发依赖：PostgreSQL（55433）与 Keycloak（8082）
 make migrate                  # Alembic 升级到最新版本
 make seed                     # 写入基础字典数据（幂等）
 make api                      # 启动 API：http://127.0.0.1:8000
@@ -46,11 +46,40 @@ curl http://127.0.0.1:8000/health
 curl http://127.0.0.1:8000/health/ready     # 校验数据库连通
 ```
 
+## 认证与开发账号（B3）
+
+Keycloak 启动时自动导入 `intersection-ipam` 域（`deploy/keycloak/realm-export.json`）：
+
+- 管理控制台：http://127.0.0.1:8082 （默认；本机改用 18082，见 `KEYCLOAK_PORT`；账号 `KEYCLOAK_ADMIN` / `KEYCLOAK_ADMIN_PASSWORD`）
+- 客户端：`ipam-web`（Web，PKCE）、`ipam-android`（App，PKCE），访问令牌 audience 为 `ipam-api`
+- 开发用户（仅开发域，密码均为 `Ipam@12345`）：
+
+| 用户 | 角色 | 说明 |
+|---|---|---|
+| `admin` | SUPER_ADMIN | 全部功能 |
+| `sysadmin` | SYSTEM_ADMIN | 业务配置 |
+| `planner` | PLANNER | 路口规划、IP/VLAN 分配、Sub 扩容 |
+| `ops` | OPS | 查询、设备 IP 维护、网络实施确认 |
+| `approver` | APPROVER | 变更审批 |
+| `viewer` | VIEWER | 只读查询 |
+
+获取令牌并调用 API（密码模式仅用于本机联调）：
+
+```bash
+make token u=planner            # 输出 Keycloak token JSON
+TOKEN=$(make token u=planner | sed -n 's/.*"access_token":"\([^"]*\)".*/\1/p')
+curl -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8000/api/v1/auth/me
+```
+
+`AUTH_ENABLED=false` 只允许在 local/test/dev 环境使用；其他环境启动即报错。
+
 ## 常用命令
 
 | 命令 | 说明 |
 |---|---|
-| `make dev-up` / `make dev-down` | 启停开发数据库 |
+| `make dev-up` / `make dev-down` | 启停开发依赖容器（数据库 + Keycloak） |
+| `make auth-logs` | 查看 Keycloak 日志 |
+| `make token u=NAME` | 获取开发用户访问令牌 |
 | `make migrate` / `make migrate-down` | Alembic 升级 / 回退到 base |
 | `make revision m="msg"` | 生成迁移脚本 |
 | `make api` | 本地启动 API（热重载） |
