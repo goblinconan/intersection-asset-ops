@@ -33,21 +33,21 @@ def _commit(db: Session, intersection_id, domain_id, pool_id, **kwargs) -> dict:
 
 def test_commit_plan_creates_primary_subnet(db_session: Session) -> None:
     domain = make_domain(db_session)
-    pool = make_pool(db_session, domain, cidr="10.10.0.0/24", code="POOL-P1")
+    pool = make_pool(db_session, domain, cidr="10.99.0.0/24", code="POOL-P1")
     intersection = make_intersection(db_session, "TJ-1001", "自动规划路口")
 
     result = _commit(db_session, intersection.id, domain.id, pool.id, device_count=5)
 
-    assert result["subnet"]["cidr"] == "10.10.0.0/28"
+    assert result["subnet"]["cidr"] == "10.99.0.0/28"
     assert result["vlan"]["vlan_id"] == 100
     subnet = db_session.get(Subnet, uuid.UUID(result["created"]["subnet_id"]))
     assert subnet is not None
     assert subnet.subnet_type == "PRIMARY"
     assert subnet.subnet_sequence == 0
-    assert str(subnet.gateway_ip) == "10.10.0.1"
-    assert str(subnet.broadcast_address) == "10.10.0.15"
-    assert str(subnet.usable_start) == "10.10.0.2"
-    assert str(subnet.usable_end) == "10.10.0.14"
+    assert str(subnet.gateway_ip) == "10.99.0.1"
+    assert str(subnet.broadcast_address) == "10.99.0.15"
+    assert str(subnet.usable_start) == "10.99.0.2"
+    assert str(subnet.usable_end) == "10.99.0.14"
     assert subnet.usable_count == 14
     assert subnet.reserved_count == 1
     assert subnet.allocated_count == 0
@@ -56,7 +56,7 @@ def test_commit_plan_creates_primary_subnet(db_session: Session) -> None:
 
     reservation = db_session.scalar(select(IpReservation).where(IpReservation.subnet_id == subnet.id))
     assert reservation is not None
-    assert str(reservation.ip_address) == "10.10.0.1"
+    assert str(reservation.ip_address) == "10.99.0.1"
     assert reservation.status == "RESERVED"
 
     network = db_session.get(IntersectionNetwork, subnet.network_id)
@@ -70,7 +70,7 @@ def test_commit_plan_creates_primary_subnet(db_session: Session) -> None:
     )
     assert audit is not None
     assert audit.operation_type == "CREATE"
-    assert audit.new_value["cidr"] == "10.10.0.0/28"
+    assert audit.new_value["cidr"] == "10.99.0.0/28"
 
 
 def test_preview_plan_does_not_write(db_session: Session) -> None:

@@ -375,3 +375,55 @@ export interface ActivationResult {
   network_id: string | null;
   network_status: string | null;
 }
+
+export type ImportMode = "CREATE" | "UPDATE" | "INCREMENTAL";
+
+export interface ImportSectionSummary {
+  sheet: string;
+  rows: number;
+  valid: number;
+  create: number;
+  update: number;
+  errors: number;
+  warnings: number;
+}
+
+export interface ImportIssue {
+  id: string;
+  sheet_name: string;
+  row_number: number;
+  column_name: string | null;
+  severity: "ERROR" | "WARNING";
+  error_code: string;
+  message: string;
+  raw_value: string | null;
+}
+
+export interface ImportJobSummary {
+  id: string;
+  job_no: string;
+  file_name: string;
+  file_size: number;
+  mode: ImportMode;
+  status: string;
+  total_rows: number;
+  valid_rows: number;
+  warning_rows: number;
+  error_rows: number;
+  message: string | null;
+  created_by: string | null;
+  finished_at: string | null;
+  created_at: string | null;
+  can_commit: boolean;
+}
+
+export interface ImportJobDetail extends ImportJobSummary {
+  sections: {
+    intersections?: ImportSectionSummary;
+    devices?: ImportSectionSummary;
+  };
+  started_at: string | null;
+  updated_at: string | null;
+  error_total: number;
+  errors: ImportIssue[];
+}

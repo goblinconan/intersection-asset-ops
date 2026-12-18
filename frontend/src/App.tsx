@@ -4,6 +4,7 @@ import { RequireAuth } from "./auth/RequireAuth";
 import Layout from "./components/Layout";
 import DashboardPage from "./pages/DashboardPage";
 import DevicesPage from "./pages/DevicesPage";
+import ImportsPage from "./pages/ImportsPage";
 import IntersectionDetailPage from "./pages/IntersectionDetailPage";
 import IntersectionsPage from "./pages/IntersectionsPage";
 import NotFoundPage from "./pages/NotFoundPage";
@@ -28,6 +29,7 @@ export default function App() {
           <Route path="subnets" element={<SubnetsPage />} />
           <Route path="subnets/:id" element={<SubnetDetailPage />} />
           <Route path="devices" element={<DevicesPage />} />
+          <Route path="imports" element={<ImportsPage />} />
           <Route path="search" element={<SearchPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>

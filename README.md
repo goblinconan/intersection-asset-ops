@@ -2,7 +2,7 @@
 
 一期 900 个路口，单路口 60+ 设备，模块化单体 + PostgreSQL + React + Android。
 
-当前进度：**B4 Web 管理端与业务查询 API**（B3 已完成 Keycloak 统一认证与 RBAC；B4 提供路口/地址池/VLAN/地址段/设备查询、自动规划与 Sub 扩容页面、全局搜索）。
+当前进度：**B5 Excel 模板与批量导入**（B3 已完成 Keycloak 统一认证与 RBAC；B4 提供 Web 管理端与业务查询；B5 提供路口/设备 Excel 模板、预校验、错误报告与原子提交）。
 
 ## 端口约定（本机已占用 80/443/8081/5432，故统一重映射）
 
@@ -80,10 +80,22 @@ curl -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8000/api/v1/auth/me
 前端为 Vite + React + TypeScript，使用 Keycloak `ipam-web` 客户端以 OIDC PKCE 登录，通过 `/api` 代理访问后端。
 
 - 打开 http://127.0.0.1:5173 ，点击「使用统一认证登录」，开发账号如 `planner` / `Ipam@12345`
-- 页面：平台概览、路口管理（含网络、地址段与设备）、自动规划（预览与提交）、Sub 扩容与网络实施确认、地址池、VLAN、地址段、设备、全局搜索
+- 页面：平台概览、路口管理（含网络、地址段与设备）、自动规划（预览与提交）、Sub 扩容与网络实施确认、地址池、VLAN、地址段、设备、批量导入、全局搜索
 - 前端环境变量见 `frontend/.env.example`；`VITE_KEYCLOAK_URL` 需与根 `.env` 的 `KEYCLOAK_BASE_URL` 保持一致（本机为 `18082`）
 - 仅本地调试可同时关闭前后端认证（`VITE_AUTH_ENABLED=false` 且 `AUTH_ENABLED=false`）；默认保持 `true`
 - Vite 将 `/api` 代理到 `http://127.0.0.1:8000`，开发时无需额外配置跨域
+
+## Excel 批量导入（B5）
+
+入口：Web 管理端「运营 → 批量导入」，接口位于 `/api/v1/imports`。
+
+- 模板下载：`GET /imports/template`，含「路口」「设备」两个数据 Sheet 与「填写说明」示例，请勿修改表头
+- 上传预校验：`POST /imports`（multipart：`file` + `mode`），仅解析与校验，不写业务数据；校验结果、错误明细与任务状态（`READY` / `FAILED`）随任务落库
+- 导入模式：`CREATE` 仅新增、`UPDATE` 仅更新、`INCREMENTAL` 存在则更新否则新增
+- 错误报告：`GET /imports/{id}/error-report` 下载带 BOM 的 CSV，可直接用 Excel 打开
+- 原子提交：`POST /imports/{id}/commit`，仅 `READY` 任务可提交；全部行在同一事务内写入，任一行失败整体回滚并标记 `ROLLED_BACK`，同时写入 `IMPORT` 审计
+- 行数上限由系统参数 `import.max_rows` 控制（默认 20000），单文件不超过 10MB
+- 写操作需要 `SUPER_ADMIN` / `SYSTEM_ADMIN` / `PLANNER` 角色，查看与模板下载对已登录用户开放
 
 ## 常用命令
 
@@ -106,9 +118,9 @@ curl -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8000/api/v1/auth/me
 backend/     FastAPI 应用、迁移、测试
 database/    DDL 参考、种子数据、初始化脚本
 deploy/      docker-compose、nginx、keycloak、pgbackrest
-frontend/    React 管理端（B4：概览、路口、规划、扩容、资源查询、全局搜索）
+frontend/    React 管理端（B4 概览/路口/规划/扩容/资源查询/搜索，B5 批量导入）
 android/     Kotlin Compose 查询端（B7 起）
-templates/   Excel 模板（B5 起）
+templates/   Excel 模板（B5 起，导入模板由接口按需生成）
 docs/        架构、数据库、API、部署、验收文档
 ```
 

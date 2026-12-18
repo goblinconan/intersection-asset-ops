@@ -16,6 +16,15 @@ const STATUS_LABELS: Record<string, string> = {
   OFFLINE: "离线",
   FAULT: "故障",
   RETIRED: "已退役",
+  UPLOADED: "已上传",
+  VALIDATING: "校验中",
+  READY: "待提交",
+  COMMITTING: "提交中",
+  COMMITTED: "已提交",
+  FAILED: "校验未通过",
+  ROLLED_BACK: "已回滚",
+  ERROR: "错误",
+  WARNING: "提示",
 };
 
 export function statusLabel(status: string): string {

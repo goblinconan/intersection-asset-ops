@@ -59,23 +59,19 @@ function parsePayload(raw: string): unknown {
   }
 }
 
-async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+async function authorizedFetch(path: string, init: RequestInit = {}): Promise<Response> {
   const token = await tokenProvider();
   const headers = new Headers(init.headers);
-  if (init.body) {
-    headers.set("Content-Type", "application/json");
-  }
   if (token) {
     headers.set("Authorization", `Bearer ${token}`);
   }
 
   const response = await fetch(`${API_BASE}${path}`, { ...init, headers });
-  const payload = parsePayload(await response.text());
-
   if (!response.ok) {
     if (response.status === 401) {
       unauthorizedHandler?.();
     }
+    const payload = parsePayload(await response.text());
     const body = payload as { error?: { code?: string; message?: string; details?: unknown } } | null;
     throw new ApiError(
       body?.error?.code ?? "HTTP_ERROR",
@@ -84,7 +80,17 @@ async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
       body?.error?.details,
     );
   }
-  return payload as T;
+  return response;
+}
+
+async function request<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const headers = new Headers(init.headers);
+  // FormData 由浏览器自动生成 multipart 边界，仅 JSON 字符串请求手动声明类型
+  if (typeof init.body === "string") {
+    headers.set("Content-Type", "application/json");
+  }
+  const response = await authorizedFetch(path, { ...init, headers });
+  return parsePayload(await response.text()) as T;
 }
 
 export function apiGet<T>(path: string, params?: Record<string, unknown>): Promise<T> {
@@ -100,6 +106,30 @@ export function apiPost<T>(path: string, body?: unknown): Promise<T> {
 
 export function apiPatch<T>(path: string, body: unknown): Promise<T> {
   return request<T>(path, { method: "PATCH", body: JSON.stringify(body) });
+}
+
+export function apiUpload<T>(path: string, formData: FormData): Promise<T> {
+  return request<T>(path, { method: "POST", body: formData });
+}
+
+function parseFilename(disposition: string | null): string | null {
+  if (!disposition) {
+    return null;
+  }
+  const encoded = /filename\*=UTF-8''([^;]+)/i.exec(disposition);
+  if (encoded) {
+    return decodeURIComponent(encoded[1]);
+  }
+  const plain = /filename="?([^";]+)"?/i.exec(disposition);
+  return plain ? plain[1] : null;
+}
+
+export async function apiDownload(path: string): Promise<{ blob: Blob; filename: string | null }> {
+  const response = await authorizedFetch(path);
+  return {
+    blob: await response.blob(),
+    filename: parseFilename(response.headers.get("Content-Disposition")),
+  };
 }
 
 export function errorMessage(error: unknown): string {

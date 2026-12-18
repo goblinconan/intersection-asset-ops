@@ -25,6 +25,10 @@ const NAV_GROUPS = [
     ],
   },
   {
+    section: "运营",
+    items: [{ to: "/imports", label: "批量导入" }],
+  },
+  {
     section: "检索",
     items: [{ to: "/search", label: "全局搜索" }],
   },

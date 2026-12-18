@@ -5,6 +5,7 @@ from fastapi import APIRouter
 from app.api.v1 import (
     auth,
     devices,
+    imports,
     insights,
     intersections,
     ipam,
@@ -24,6 +25,7 @@ api_router.include_router(pools.router)
 api_router.include_router(vlans.router)
 api_router.include_router(subnets.router)
 api_router.include_router(devices.router)
+api_router.include_router(imports.router)
 api_router.include_router(insights.search_router)
 api_router.include_router(insights.dashboard_router)
 api_router.include_router(ipam.router)

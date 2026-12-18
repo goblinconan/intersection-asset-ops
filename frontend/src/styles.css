@@ -523,6 +523,32 @@ ul {
   color: #667085;
 }
 
+/* ===== 批量导入状态 ===== */
+.badge-ready,
+.badge-committed {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.badge-uploaded,
+.badge-validating,
+.badge-committing {
+  background: #eef2ff;
+  color: #3538cd;
+}
+
+.badge-failed,
+.badge-rolled_back,
+.badge-error {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.badge-warning {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
 .progress {
   display: flex;
   align-items: center;
