@@ -345,22 +345,24 @@ fun InfoRow(label: String, value: String) {
 }
 
 private fun statusColor(status: String): Color = when (status) {
-    "ACTIVE", "ONLINE", "SUCCESS", "IN_USE" -> Color(0xFF067647)
-    "PLANNED", "PENDING_NETWORK", "PLANNING", "READY" -> Color(0xFFB54708)
-    "FAULT", "FAILED", "ERROR" -> Color(0xFFB42318)
-    "RESERVED", "AVAILABLE" -> Color(0xFF3538CD)
+    "ACTIVE", "ONLINE", "SUCCESS", "IN_USE", "COMPLETED", "CLOSED", "NORMAL", "OK" -> Color(0xFF067647)
+    "PLANNED", "PENDING_NETWORK", "PLANNING", "READY", "OPEN", "ASSIGNED", "IN_PROGRESS",
+    "PENDING_VERIFY", "PENDING", "HIGH" -> Color(0xFFB54708)
+    "FAULT", "FAILED", "ERROR", "ABNORMAL", "URGENT" -> Color(0xFFB42318)
+    "RESERVED", "AVAILABLE", "MEDIUM" -> Color(0xFF3538CD)
+    "CANCELLED", "SKIPPED", "LOW" -> Color(0xFF667085)
     else -> Color(0xFF667085)
 }
 
 @Composable
-fun StatusChip(status: String) {
+fun StatusChip(status: String, label: String? = null) {
     val color = statusColor(status)
     Surface(
         color = color.copy(alpha = 0.12f),
         shape = RoundedCornerShape(999.dp),
     ) {
         Text(
-            statusLabel(status),
+            label ?: statusLabel(status),
             color = color,
             fontSize = 11.sp,
             fontWeight = FontWeight.Medium,
@@ -368,6 +370,10 @@ fun StatusChip(status: String) {
         )
     }
 }
+
+/** 巡检任务状态文案：PLANNED 在巡检语境下表示待开始。 */
+fun inspectionStatusText(status: String): String =
+    if (status == "PLANNED") "待开始" else statusLabel(status)
 
 @Composable
 fun SearchBar(

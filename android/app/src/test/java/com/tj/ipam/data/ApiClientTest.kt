@@ -2,7 +2,9 @@ package com.tj.ipam.data
 
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
+import io.ktor.client.engine.mock.toByteArray
 import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import kotlinx.coroutines.test.runTest
@@ -135,5 +137,78 @@ class ApiClientTest {
         assertEquals(2, calls)
         assertEquals("ops", profile.username)
         assertEquals(listOf("OPS"), profile.roles)
+    }
+
+    @Test
+    fun `complete inspection posts results and parses work order`() = runTest {
+        var requestBody = ""
+        val engine = MockEngine { request ->
+            assertEquals(HttpMethod.Post, request.method)
+            assertEquals("/api/v1/inspection/tasks/t1/complete", request.url.encodedPath)
+            requestBody = request.body.toByteArray().decodeToString()
+            respond(
+                """
+                {
+                  "id": "t1", "code": "INS-20261218-ABC", "title": "月度巡检",
+                  "status": "COMPLETED", "result": "ABNORMAL",
+                  "work_order_id": "w1", "work_order_code": "WO-1", "items": []
+                }
+                """.trimIndent(),
+                HttpStatusCode.OK,
+                jsonHeaders(),
+            )
+        }
+        val api = ApiClient("http://localhost/api/v1", tokens, engine)
+
+        val task = api.completeInspection(
+            "t1",
+            InspectionCompleteRequest(
+                items = listOf(
+                    InspectionItemResultRequest(
+                        itemKey = "POWER",
+                        result = "ABNORMAL",
+                        remark = "UPS 电池告警",
+                    ),
+                ),
+                summary = "发现供电异常",
+                createWorkOrder = true,
+            ),
+        )
+
+        assertEquals("COMPLETED", task.status)
+        assertEquals("ABNORMAL", task.result)
+        assertEquals("WO-1", task.workOrderCode)
+        assertTrue(requestBody.contains("\"item_key\":\"POWER\""))
+        assertTrue(requestBody.contains("\"result\":\"ABNORMAL\""))
+        assertTrue(requestBody.contains("\"create_work_order\":true"))
+    }
+
+    @Test
+    fun `work order transition posts status and resolution`() = runTest {
+        var requestBody = ""
+        val engine = MockEngine { request ->
+            assertEquals(HttpMethod.Post, request.method)
+            assertEquals("/api/v1/work-orders/w1/transitions", request.url.encodedPath)
+            requestBody = request.body.toByteArray().decodeToString()
+            respond(
+                """
+                {"id": "w1", "code": "WO-1", "title": "修复交换机",
+                 "priority": "HIGH", "status": "CLOSED", "resolution": "已更换电源"}
+                """.trimIndent(),
+                HttpStatusCode.OK,
+                jsonHeaders(),
+            )
+        }
+        val api = ApiClient("http://localhost/api/v1", tokens, engine)
+
+        val order = api.transitionWorkOrder(
+            "w1",
+            WorkOrderTransitionRequest(status = "CLOSED", resolution = "已更换电源"),
+        )
+
+        assertEquals("CLOSED", order.status)
+        assertEquals("已更换电源", order.resolution)
+        assertTrue(requestBody.contains("\"status\":\"CLOSED\""))
+        assertTrue(requestBody.contains("\"resolution\":\"已更换电源\""))
     }
 }

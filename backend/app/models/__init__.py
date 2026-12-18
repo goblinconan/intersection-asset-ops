@@ -25,6 +25,16 @@ from app.models.automation import (
     AutomationTemplate,
 )
 from app.models.device import Device, DeviceIp, DeviceType
+from app.models.inspection import (
+    INSPECTION_ITEM_RESULTS,
+    INSPECTION_SCOPE_TYPES,
+    INSPECTION_TASK_RESULTS,
+    INSPECTION_TASK_STATUSES,
+    INSPECTION_TASK_TRANSITIONS,
+    InspectionItem,
+    InspectionPlan,
+    InspectionTask,
+)
 from app.models.intersection import Intersection
 from app.models.inventory import (
     STOCK_MOVEMENT_TYPES,
@@ -95,6 +105,11 @@ __all__ = [
     "AUTOMATION_RISK_LEVELS",
     "EXECUTION_TRANSITIONS",
     "INCIDENT_STATUSES",
+    "INSPECTION_ITEM_RESULTS",
+    "INSPECTION_SCOPE_TYPES",
+    "INSPECTION_TASK_RESULTS",
+    "INSPECTION_TASK_STATUSES",
+    "INSPECTION_TASK_TRANSITIONS",
     "MONITOR_SOURCE_STATUSES",
     "MONITOR_SOURCE_TYPES",
     "RECOMMENDATION_CATEGORIES",
@@ -124,6 +139,9 @@ __all__ = [
     "ImportJob",
     "Incident",
     "InsightRecommendation",
+    "InspectionItem",
+    "InspectionPlan",
+    "InspectionTask",
     "Intersection",
     "IntersectionNetwork",
     "IpPool",

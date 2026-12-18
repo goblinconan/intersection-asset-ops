@@ -17,6 +17,7 @@ from app.models import (
     AssetCategory,
     DeviceModel,
     DeviceType,
+    InspectionPlan,
     IpamNetworkDomain,
     MonitorSource,
     NetworkDomain,
@@ -113,6 +114,24 @@ SPARE_PARTS = [
         "specification": "3m",
         "unit": "根",
         "min_stock": 50,
+    },
+]
+
+INSPECTION_PLANS = [
+    {
+        "code": "PLAN-SITE-MONTHLY",
+        "name": "路口设备月度巡检",
+        "description": "覆盖机柜、网络、视频、信号、供电与环境的基础巡检",
+        "scope_type": "GENERAL",
+        "interval_days": 30,
+        "checklist": [
+            {"key": "CABINET", "label": "机柜与线缆整理、标识完好", "required": True},
+            {"key": "NETWORK", "label": "交换机端口与指示灯正常", "required": True},
+            {"key": "CAMERA", "label": "摄像机图像与录像正常", "required": True},
+            {"key": "SIGNAL", "label": "信号机运行状态正常", "required": True},
+            {"key": "POWER", "label": "供电与 UPS 状态正常", "required": True},
+            {"key": "ENV", "label": "机房温湿度与卫生", "required": False},
+        ],
     },
 ]
 
@@ -322,6 +341,19 @@ def _seed_inventory(db: Session) -> SeedResult:
     return result
 
 
+def _seed_inspection_plans(db: Session) -> SeedResult:
+    """内置基础巡检计划，未配置现场计划时也可直接创建任务。"""
+    result = SeedResult()
+    for item in INSPECTION_PLANS:
+        if db.scalar(select(InspectionPlan).where(InspectionPlan.code == item["code"])):
+            result.skipped += 1
+            continue
+        db.add(InspectionPlan(**item))
+        result.created += 1
+    db.flush()
+    return result
+
+
 def _seed_system_configs(db: Session) -> SeedResult:
     result = SeedResult()
     for item in SYSTEM_CONFIGS:
@@ -347,6 +379,7 @@ def seed_all(db: Session) -> SeedResult:
         _seed_ipam_domains,
         _seed_monitor_sources,
         _seed_inventory,
+        _seed_inspection_plans,
         _seed_system_configs,
     ):
         result.merge(step(db))

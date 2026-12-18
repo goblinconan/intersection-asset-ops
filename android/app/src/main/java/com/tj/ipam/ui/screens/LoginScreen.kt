@@ -35,7 +35,7 @@ fun LoginScreen(issuer: String, error: String?, onLogin: () -> Unit) {
                 color = MaterialTheme.colorScheme.primary,
             ) {
                 Text(
-                    "IP",
+                    "IAO",
                     color = MaterialTheme.colorScheme.onPrimary,
                     fontWeight = FontWeight.Bold,
                     fontSize = 22.sp,
@@ -43,10 +43,10 @@ fun LoginScreen(issuer: String, error: String?, onLogin: () -> Unit) {
                 )
             }
             Spacer(Modifier.height(18.dp))
-            Text("路口 IPAM 查询端", fontSize = 22.sp, fontWeight = FontWeight.Bold)
+            Text("路口资产运维移动端", fontSize = 22.sp, fontWeight = FontWeight.Bold)
             Spacer(Modifier.height(6.dp))
             Text(
-                "统一认证登录后可查询路口、地址段、设备与全局地址检索结果",
+                "统一认证登录后可执行现场巡检、处理运维工单，并查询路口、地址段与设备",
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 fontSize = 13.sp,
                 textAlign = TextAlign.Center,

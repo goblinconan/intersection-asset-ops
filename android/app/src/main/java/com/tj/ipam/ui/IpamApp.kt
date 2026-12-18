@@ -3,10 +3,11 @@ package com.tj.ipam.ui
 import android.app.Activity
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.Assignment
+import androidx.compose.material.icons.automirrored.outlined.FactCheck
 import androidx.compose.material.icons.outlined.Devices
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Place
-import androidx.compose.material.icons.outlined.Router
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.NavigationBar
@@ -29,19 +30,24 @@ import com.tj.ipam.AppContainer
 import com.tj.ipam.ui.screens.DashboardScreen
 import com.tj.ipam.ui.screens.DeviceDetailScreen
 import com.tj.ipam.ui.screens.DevicesScreen
+import com.tj.ipam.ui.screens.InspectionDetailScreen
+import com.tj.ipam.ui.screens.InspectionsScreen
 import com.tj.ipam.ui.screens.IntersectionDetailScreen
 import com.tj.ipam.ui.screens.IntersectionsScreen
 import com.tj.ipam.ui.screens.LoginScreen
 import com.tj.ipam.ui.screens.SearchScreen
 import com.tj.ipam.ui.screens.SubnetDetailScreen
 import com.tj.ipam.ui.screens.SubnetsScreen
+import com.tj.ipam.ui.screens.WorkOrderDetailScreen
+import com.tj.ipam.ui.screens.WorkOrdersScreen
 
 private data class Tab(val route: String, val label: String, val icon: ImageVector)
 
 private val tabs = listOf(
     Tab("dashboard", "总览", Icons.Outlined.Home),
+    Tab("inspections", "巡检", Icons.AutoMirrored.Outlined.FactCheck),
+    Tab("work-orders", "工单", Icons.AutoMirrored.Outlined.Assignment),
     Tab("intersections", "路口", Icons.Outlined.Place),
-    Tab("subnets", "地址段", Icons.Outlined.Router),
     Tab("devices", "设备", Icons.Outlined.Devices),
     Tab("search", "搜索", Icons.Outlined.Search),
 )
@@ -143,6 +149,32 @@ fun IpamApp(container: AppContainer) {
                     onOpenIntersection = { navController.navigate("intersections/$it") },
                     onOpenSubnet = { navController.navigate("subnets/$it") },
                     onOpenDevice = { navController.navigate("devices/$it") },
+                )
+            }
+            composable("inspections") {
+                InspectionsScreen(
+                    api = container.api,
+                    onOpen = { navController.navigate("inspections/$it") },
+                )
+            }
+            composable("inspections/{id}") { entry ->
+                InspectionDetailScreen(
+                    api = container.api,
+                    taskId = entry.arguments?.getString("id").orEmpty(),
+                    onBack = { navController.popBackStack() },
+                )
+            }
+            composable("work-orders") {
+                WorkOrdersScreen(
+                    api = container.api,
+                    onOpen = { navController.navigate("work-orders/$it") },
+                )
+            }
+            composable("work-orders/{id}") { entry ->
+                WorkOrderDetailScreen(
+                    api = container.api,
+                    orderId = entry.arguments?.getString("id").orEmpty(),
+                    onBack = { navController.popBackStack() },
                 )
             }
         }

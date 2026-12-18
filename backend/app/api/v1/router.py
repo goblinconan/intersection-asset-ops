@@ -14,6 +14,7 @@ from app.api.v1 import (
     gis,
     imports,
     insights,
+    inspection,
     intersections,
     inventory,
     ipam,
@@ -60,3 +61,4 @@ api_router.include_router(automation.router)
 api_router.include_router(inventory.router)
 api_router.include_router(ai.router)
 api_router.include_router(gis.router)
+api_router.include_router(inspection.router)

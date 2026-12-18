@@ -6,13 +6,17 @@ import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.engine.okhttp.OkHttp
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
-import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.parameter
+import io.ktor.client.request.request
+import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
+import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.contentType
 import io.ktor.http.isSuccess
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
@@ -63,18 +67,20 @@ class ApiClient(
     private fun url(path: String): String = baseUrl.trimEnd('/') + "/" + path.trimStart('/')
 
     private suspend fun request(
+        method: HttpMethod,
         path: String,
         params: Map<String, String> = emptyMap(),
         retried: Boolean = false,
     ): HttpResponse {
         val token = tokens.accessToken()
-        val response = client.get(url(path)) {
+        val response = client.request(url(path)) {
+            this.method = method
             header(HttpHeaders.Authorization, "Bearer $token")
             header(HttpHeaders.Accept, "application/json")
             params.forEach { (key, value) -> parameter(key, value) }
         }
         if (response.status == HttpStatusCode.Unauthorized && !retried) {
-            return request(path, params, retried = true)
+            return request(method, path, params, retried = true)
         }
         if (!response.status.isSuccess()) {
             throw response.toApiException()
@@ -82,8 +88,37 @@ class ApiClient(
         return response
     }
 
+    /** 提交 JSON 请求体；401 时刷新令牌重试一次，非 2xx 统一抛出 [ApiException]。 */
+    private suspend inline fun <reified B> send(
+        method: HttpMethod,
+        path: String,
+        body: B,
+    ): HttpResponse {
+        var lastResponse: HttpResponse? = null
+        for (attempt in 0..1) {
+            val token = tokens.accessToken()
+            val response = client.request(url(path)) {
+                this.method = method
+                header(HttpHeaders.Authorization, "Bearer $token")
+                header(HttpHeaders.Accept, "application/json")
+                contentType(ContentType.Application.Json)
+                setBody(body)
+            }
+            lastResponse = response
+            if (response.status == HttpStatusCode.Unauthorized && attempt == 0) {
+                continue
+            }
+            if (!response.status.isSuccess()) {
+                throw response.toApiException()
+            }
+            return response
+        }
+        throw lastResponse?.toApiException()
+            ?: ApiException("UNAUTHORIZED", "登录状态已失效，请重新登录", 401)
+    }
+
     private suspend inline fun <reified T> get(path: String, params: Map<String, String> = emptyMap()): T {
-        val response = request(path, params)
+        val response = request(HttpMethod.Get, path, params)
         return response.body()
     }
 
@@ -158,4 +193,71 @@ class ApiClient(
         "/search",
         mapOf("q" to query, "limit" to limit.toString()),
     )
+
+    // P6 现场巡检与工单处理
+
+    suspend fun inspectionTasks(
+        status: String? = null,
+        mine: Boolean = false,
+        page: Int = 1,
+        pageSize: Int = 20,
+    ): PageDto<InspectionTaskDto> = get(
+        "/inspection/tasks",
+        buildMap {
+            status?.takeIf { it.isNotBlank() }?.let { put("status", it) }
+            if (mine) put("mine", "true")
+            put("page", page.toString())
+            put("page_size", pageSize.toString())
+        },
+    )
+
+    suspend fun inspectionTask(id: String): InspectionTaskDto = get("/inspection/tasks/$id")
+
+    suspend fun startInspection(id: String, assignee: String? = null): InspectionTaskDto {
+        val response = send(
+            HttpMethod.Post,
+            "/inspection/tasks/$id/start",
+            InspectionStartRequest(assignee),
+        )
+        return response.body()
+    }
+
+    suspend fun completeInspection(id: String, request: InspectionCompleteRequest): InspectionTaskDto {
+        val response = send(HttpMethod.Post, "/inspection/tasks/$id/complete", request)
+        return response.body()
+    }
+
+    suspend fun cancelInspection(id: String, reason: String? = null): InspectionTaskDto {
+        val response = send(
+            HttpMethod.Post,
+            "/inspection/tasks/$id/cancel",
+            InspectionCancelRequest(reason),
+        )
+        return response.body()
+    }
+
+    suspend fun workOrders(
+        status: String? = null,
+        keyword: String? = null,
+        page: Int = 1,
+        pageSize: Int = 20,
+    ): PageDto<WorkOrderDto> = get(
+        "/work-orders",
+        buildMap {
+            status?.takeIf { it.isNotBlank() }?.let { put("status", it) }
+            keyword?.takeIf { it.isNotBlank() }?.let { put("keyword", it) }
+            put("page", page.toString())
+            put("page_size", pageSize.toString())
+        },
+    )
+
+    suspend fun workOrder(id: String): WorkOrderDto = get("/work-orders/$id")
+
+    suspend fun transitionWorkOrder(
+        id: String,
+        request: WorkOrderTransitionRequest,
+    ): WorkOrderDto {
+        val response = send(HttpMethod.Post, "/work-orders/$id/transitions", request)
+        return response.body()
+    }
 }

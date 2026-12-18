@@ -277,3 +277,116 @@ data class SearchBindingDto(
     val intersection: IntersectionRefDto? = null,
     val subnet: PoolRefDto? = null,
 )
+
+// P6 现场巡检与工单处理
+
+@Serializable
+data class ChecklistItemDto(
+    val key: String = "",
+    val label: String = "",
+    val required: Boolean = true,
+)
+
+@Serializable
+data class InspectionPlanDto(
+    val id: String = "",
+    val code: String = "",
+    val name: String = "",
+    val description: String? = null,
+    @SerialName("scope_type") val scopeType: String = "GENERAL",
+    @SerialName("site_name") val siteName: String? = null,
+    @SerialName("asset_no") val assetNo: String? = null,
+    @SerialName("asset_name") val assetName: String? = null,
+    @SerialName("interval_days") val intervalDays: Int = 0,
+    val checklist: List<ChecklistItemDto> = emptyList(),
+    val enabled: Boolean = true,
+)
+
+@Serializable
+data class InspectionItemDto(
+    val id: String = "",
+    @SerialName("item_key") val itemKey: String = "",
+    val label: String = "",
+    @SerialName("sort_order") val sortOrder: Int = 0,
+    val required: Boolean = true,
+    val result: String = "PENDING",
+    val remark: String? = null,
+)
+
+@Serializable
+data class InspectionTaskDto(
+    val id: String = "",
+    val code: String = "",
+    @SerialName("plan_id") val planId: String? = null,
+    @SerialName("plan_name") val planName: String? = null,
+    val title: String = "",
+    val description: String? = null,
+    @SerialName("site_code") val siteCode: String? = null,
+    @SerialName("site_name") val siteName: String? = null,
+    @SerialName("asset_no") val assetNo: String? = null,
+    @SerialName("asset_name") val assetName: String? = null,
+    val assignee: String? = null,
+    val status: String = "",
+    val result: String? = null,
+    @SerialName("due_at") val dueAt: String? = null,
+    @SerialName("started_at") val startedAt: String? = null,
+    @SerialName("completed_at") val completedAt: String? = null,
+    val summary: String? = null,
+    @SerialName("work_order_id") val workOrderId: String? = null,
+    @SerialName("work_order_code") val workOrderCode: String? = null,
+    @SerialName("created_at") val createdAt: String? = null,
+    @SerialName("updated_at") val updatedAt: String? = null,
+    val items: List<InspectionItemDto> = emptyList(),
+)
+
+@Serializable
+data class InspectionStartRequest(
+    val assignee: String? = null,
+)
+
+@Serializable
+data class InspectionItemResultRequest(
+    @SerialName("item_key") val itemKey: String,
+    val result: String,
+    val remark: String? = null,
+)
+
+@Serializable
+data class InspectionCompleteRequest(
+    val items: List<InspectionItemResultRequest>,
+    val summary: String? = null,
+    @SerialName("create_work_order") val createWorkOrder: Boolean = false,
+    @SerialName("work_order_title") val workOrderTitle: String? = null,
+    val priority: String = "HIGH",
+)
+
+@Serializable
+data class InspectionCancelRequest(
+    val reason: String? = null,
+)
+
+@Serializable
+data class WorkOrderDto(
+    val id: String = "",
+    val code: String = "",
+    @SerialName("work_order_type") val workOrderType: String = "FAULT",
+    val title: String = "",
+    val description: String? = null,
+    val priority: String = "MEDIUM",
+    val status: String = "",
+    val assignee: String? = null,
+    @SerialName("asset_no") val assetNo: String? = null,
+    @SerialName("asset_name") val assetName: String? = null,
+    @SerialName("due_at") val dueAt: String? = null,
+    val resolution: String? = null,
+    @SerialName("created_at") val createdAt: String? = null,
+    @SerialName("updated_at") val updatedAt: String? = null,
+)
+
+@Serializable
+data class WorkOrderTransitionRequest(
+    val status: String,
+    val assignee: String? = null,
+    val resolution: String? = null,
+    val note: String? = null,
+)

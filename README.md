@@ -2,7 +2,7 @@
 
 以 900 个交通路口为一期规划规模，统一管理网络设备、服务器与工控机、交通信号控制设备、摄像机与视频设备、雷达与检测设备及其他 IoT 设备的资产主数据、网络资源、拓扑、监控、配置、工单、巡检、自动化与移动运维。
 
-本仓库由既有 IPAM 工程升级而来（保留提交历史），当前处于 **P5：智能辅助与 GIS/大屏** 阶段。
+本仓库由既有 IPAM 工程升级而来（保留提交历史），当前处于 **P6：移动端现场巡检与工单处理** 阶段。
 
 ## 当前进度
 
@@ -13,8 +13,8 @@
 | P2 | `ipam`/`topology` 网络资源迁移与拓扑 | 已完成 |
 | P3 | `monitoring`/`itsm` 监控告警与工单运维（config/inspection 列入后续批次） | 已完成 |
 | P4 | `automation`/`inventory` 自动化执行审批与备件库存 | 已完成 |
-| P5 | `ai` 规则引擎辅助建议与 GIS/运行大屏 | 进行中（本批） |
-| P6 | 移动端扩展为现场巡检与工单处理 | 待启动 |
+| P5 | `ai` 规则引擎辅助建议与 GIS/运行大屏 | 已完成 |
+| P6 | 移动端扩展为现场巡检与工单处理 | 进行中（本批） |
 | P7 | 旧数据迁移、生产化部署、备份恢复演练与验收 | 待启动 |
 
 旧 IPAM 能力（路口、地址池、VLAN、地址段、设备、批量导入、变更审批、Android 查询）在 P1–P5 期间保持可用，随新模块逐步迁移。
@@ -161,14 +161,27 @@ Vite + React + TypeScript，使用 Keycloak `iao-web` 客户端以 OIDC PKCE 登
 - 新页面：`/ai-insights`（智能辅助）、`/screen`（运行大屏）
 - 种子数据内置 `MANUAL` 人工上报监控源，未接入外部监控系统时也可登记状态与告警
 
+## 现场巡检与移动工单（P6）
+
+- 数据库：新增 `inspection` schema 与 3 张表，迁移 `0010_inspection`
+- 巡检计划：检查项清单（JSONB）、周期、站点/资产范围与启停；停用计划不可再建任务
+- 巡检闭环：计划 → 建任务 → 开始 → 逐项判定（正常/异常/跳过）→ 提交结论；必填项未判定拒绝提交
+- 异常转工单：存在异常项时自动创建 `INSPECTION` 类型工单并回填工单号；无异常不允许转单
+- 安全约束：巡检只做现场登记，不含设备控制；计划与任务写操作按规划/运维角色隔离并全部审计
+- API：`/api/v1/inspection`，详见 [现场巡检 API](docs/api/inspection.md)
+- 数据模型与状态机：详见 [现场巡检模型](docs/database/inspection.md)
+- 种子内置「路口设备月度巡检」计划（6 个检查项）
+- Android 新增「巡检」「工单」两个页签：巡检列表与逐项提交、异常转工单、工单指派/开始/提交验收/关闭
+
 ## Android 移动端
 
-`android/` 为 Kotlin + Jetpack Compose 工程，P0 阶段保持只读查询能力，P6 扩展为现场巡检与工单处理。
+`android/` 为 Kotlin + Jetpack Compose 工程，P6 起从只读查询扩展为现场巡检与工单处理。
 
 - 登录：Keycloak OIDC 授权码 + PKCE（client `iao-android`，回调 `com.tj.ipam://oauth2redirect`）
 - 构建：`make android-build` 生成 `app/build/outputs/apk/debug/app-debug.apk`，`make android-test` 运行单元测试
 - 联调地址：模拟器默认 API `http://10.0.2.2:8010/api/v1/`、认证 `http://10.0.2.2:18083/realms/intersection-asset-ops`；可用 `-Piao.apiBaseUrl=... -Piao.oidcIssuer=...` 覆盖
-- 包名暂保留 `com.tj.ipam`，P6 统一改为 IAOMP 命名
+- 页签：总览、巡检、工单、路口、设备、搜索；地址段仍可从路口详情、总览与搜索结果进入
+- 包名与回调 scheme 保持 `com.tj.ipam` 以兼容 Keycloak 客户端配置，应用显示名改为「IAOMP 现场运维」
 
 ## 常用命令
 
