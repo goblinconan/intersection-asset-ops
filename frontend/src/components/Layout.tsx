@@ -16,6 +16,15 @@ const NAV_GROUPS = [
     ],
   },
   {
+    section: "资产",
+    items: [
+      { to: "/orgs", label: "组织与区域" },
+      { to: "/sites", label: "路口与位置" },
+      { to: "/models", label: "分类与型号" },
+      { to: "/assets", label: "资产台账" },
+    ],
+  },
+  {
     section: "资源",
     items: [
       { to: "/pools", label: "地址池" },
@@ -54,10 +63,10 @@ export default function Layout() {
     <div className="app-shell">
       <aside className="sidebar">
         <div className="brand">
-          <span className="brand-mark">IP</span>
+          <span className="brand-mark">IA</span>
           <div className="brand-text">
-            <strong>Intersection IPAM</strong>
-            <small>路口地址规划平台</small>
+            <strong>IAOMP</strong>
+            <small>路口综合资产运维平台</small>
           </div>
         </div>
         <nav className="nav">

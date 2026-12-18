@@ -89,7 +89,8 @@ class AuditLog(Base):
     __table_args__ = (
         CheckConstraint(
             "operation_type IN ("
-            "'CREATE','UPDATE','DELETE','EXPAND','IMPORT','EXPORT','APPROVE','LOGIN','LOGOUT'"
+            "'CREATE','UPDATE','DELETE','EXPAND','IMPORT','EXPORT','APPROVE','LOGIN','LOGOUT',"
+            "'TRANSITION','ASSIGN','RETURN'"
             ")",
             name="operation_type",
         ),

@@ -2,14 +2,14 @@
 
 以 900 个交通路口为一期规划规模，统一管理网络设备、服务器与工控机、交通信号控制设备、摄像机与视频设备、雷达与检测设备及其他 IoT 设备的资产主数据、网络资源、拓扑、监控、配置、工单、巡检、自动化与移动运维。
 
-本仓库由既有 IPAM 工程升级而来（保留提交历史），当前处于 **P0：基线审计与工程骨架** 阶段。
+本仓库由既有 IPAM 工程升级而来（保留提交历史），当前处于 **P1：资产主数据模块** 阶段。
 
 ## 当前进度
 
 | 批次 | 内容 | 状态 |
 |---|---|---|
-| P0 | 基线审计、新仓库/新数据库/新 realm/新端口、工程骨架与 CI 质量门禁 | 进行中（本批） |
-| P1 | `asset`/`org`/`site` 资产主数据模块、asset_id 主数据、Ant Design 前端骨架 | 待启动 |
+| P0 | 基线审计、新仓库/新数据库/新 realm/新端口、工程骨架与 CI 质量门禁 | 已完成 |
+| P1 | `asset`/`org`/`site` 资产主数据模块、asset_id 主数据、Ant Design 前端骨架 | 进行中（本批） |
 | P2 | `ipam`/`topology` 网络资源迁移与拓扑 | 待启动 |
 | P3 | `monitoring`/`config`/`itsm`/`inspection` 监控与运维闭环 | 待启动 |
 | P4 | `automation`/`inventory` 自动化执行与备件库存 | 待启动 |
@@ -105,8 +105,16 @@ Vite + React + TypeScript，使用 Keycloak `iao-web` 客户端以 OIDC PKCE 登
 
 - 打开 http://127.0.0.1:5174 ，点击「使用统一认证登录」
 - 现有页面（P0 保持可用）：平台概览、路口管理、自动规划、Sub 扩容与网络实施确认、地址池、VLAN、地址段、设备、批量导入、变更审批、审计日志、系统设置、全局搜索
+- P1 新增资产模块页面：组织与区域、路口与位置、分类与型号、资产台账（基于 Ant Design）
 - 前端环境变量见 `frontend/.env.example`；`VITE_KEYCLOAK_URL` 需与根 `.env` 的 `KEYCLOAK_BASE_URL` 一致（本机为 `18083`）
 - Vite 将 `/api` 代理到 `http://127.0.0.1:8010`
+
+## 资产主数据（P1）
+
+- 数据库：新增 `org` / `site` / `asset` 三个 schema 与 10 张表，迁移 `0003_asset_master`、`0004_asset_audit_ops`
+- API：`/api/v1/orgs`、`/api/v1/sites`、`/api/v1/models`、`/api/v1/assets`，详见 [资产主数据 API](docs/api/asset-master.md)
+- 数据模型与资产状态机：详见 [资产主数据模型](docs/database/asset-master.md)
+- 资产状态只能通过 `POST /assets/{id}/transitions` 迁移，迁移、领用、归还均写入生命周期事件与审计日志
 
 ## Android 移动端
 

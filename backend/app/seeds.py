@@ -13,7 +13,15 @@ from sqlalchemy.orm import Session
 
 from app.core.logging import setup_logging
 from app.db import SessionLocal
-from app.models import DeviceType, NetworkDomain, Organization, Region, SystemConfig
+from app.models import (
+    AssetCategory,
+    DeviceModel,
+    DeviceType,
+    NetworkDomain,
+    Organization,
+    Region,
+    SystemConfig,
+)
 
 logger = logging.getLogger("app.seeds")
 
@@ -38,6 +46,25 @@ DEVICE_TYPES = [
     {"code": "FLOW_DETECTOR", "name": "交通流检测器", "category": "DETECTION", "sort_order": 40},
     {"code": "SWITCH", "name": "网络交换机", "category": "NETWORK", "sort_order": 50},
     {"code": "OTHER", "name": "其他设备", "category": "OTHER", "sort_order": 100},
+]
+
+ASSET_CATEGORIES = [
+    {"code": "NETWORK", "name": "网络设备", "description": "交换机、路由器、光模块等"},
+    {"code": "SERVER", "name": "服务器", "description": "边缘计算与中心服务器"},
+    {"code": "CONTROL", "name": "交通控制设备", "description": "信号机、检测器等路口控制设备"},
+    {"code": "VIDEO", "name": "视频设备", "description": "摄像机、电子警察、卡口"},
+    {"code": "RADAR", "name": "雷达设备", "description": "毫米波雷达、激光雷达"},
+    {"code": "IOT", "name": "物联感知设备", "description": "环境与设施传感器"},
+]
+
+ASSET_DEVICE_MODELS = [
+    {"vendor": "Hikvision", "model": "DS-2CD7A47FWD", "category": "VIDEO"},
+    {"vendor": "Dahua", "model": "DH-IPC-HFW5842H", "category": "VIDEO"},
+    {"vendor": "Huawei", "model": "S5735-L24T4X", "category": "NETWORK"},
+    {"vendor": "H3C", "model": "S5130S-28S-EI", "category": "NETWORK"},
+    {"vendor": "Hikvision", "model": "iDS-TCV900-BE", "category": "CONTROL"},
+    {"vendor": "Huawei", "model": "Atlas 500", "category": "SERVER"},
+    {"vendor": "RoboEV", "model": "RR-80GHz", "category": "RADAR"},
 ]
 
 SYSTEM_CONFIGS = [
@@ -165,6 +192,42 @@ def _seed_device_types(db: Session) -> SeedResult:
     return result
 
 
+def _seed_asset_categories(db: Session) -> SeedResult:
+    result = SeedResult()
+    for item in ASSET_CATEGORIES:
+        if db.scalar(select(AssetCategory).where(AssetCategory.code == item["code"])):
+            result.skipped += 1
+            continue
+        db.add(AssetCategory(**item))
+        result.created += 1
+    db.flush()
+    return result
+
+
+def _seed_asset_device_models(db: Session) -> SeedResult:
+    result = SeedResult()
+    for item in ASSET_DEVICE_MODELS:
+        exists = db.scalar(
+            select(DeviceModel).where(
+                DeviceModel.vendor == item["vendor"], DeviceModel.model == item["model"]
+            )
+        )
+        if exists:
+            result.skipped += 1
+            continue
+        category = db.scalar(select(AssetCategory).where(AssetCategory.code == item["category"]))
+        db.add(
+            DeviceModel(
+                vendor=item["vendor"],
+                model=item["model"],
+                category_id=category.id if category else None,
+            )
+        )
+        result.created += 1
+    db.flush()
+    return result
+
+
 def _seed_system_configs(db: Session) -> SeedResult:
     result = SeedResult()
     for item in SYSTEM_CONFIGS:
@@ -185,6 +248,8 @@ def seed_all(db: Session) -> SeedResult:
         _seed_regions,
         _seed_network_domains,
         _seed_device_types,
+        _seed_asset_categories,
+        _seed_asset_device_models,
         _seed_system_configs,
     ):
         result.merge(step(db))

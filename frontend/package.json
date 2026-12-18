@@ -11,6 +11,8 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@ant-design/icons": "^6.3.4",
+    "antd": "^6.7.4",
     "keycloak-js": "^26.2.5",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

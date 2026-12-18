@@ -3,6 +3,7 @@
 from fastapi import APIRouter
 
 from app.api.v1 import (
+    assets,
     audit,
     auth,
     change_requests,
@@ -11,8 +12,11 @@ from app.api.v1 import (
     insights,
     intersections,
     ipam,
+    models,
     options,
+    orgs,
     pools,
+    sites,
     subnets,
     system,
     vlans,
@@ -34,3 +38,7 @@ api_router.include_router(imports.router)
 api_router.include_router(insights.search_router)
 api_router.include_router(insights.dashboard_router)
 api_router.include_router(ipam.router)
+api_router.include_router(orgs.router)
+api_router.include_router(sites.router)
+api_router.include_router(models.router)
+api_router.include_router(assets.router)
