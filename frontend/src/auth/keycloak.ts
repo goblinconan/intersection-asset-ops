@@ -4,7 +4,7 @@ import Keycloak from "keycloak-js";
 export const authEnabled = import.meta.env.VITE_AUTH_ENABLED !== "false";
 
 export const keycloak = new Keycloak({
-  url: import.meta.env.VITE_KEYCLOAK_URL ?? "http://127.0.0.1:18082",
-  realm: import.meta.env.VITE_KEYCLOAK_REALM ?? "intersection-ipam",
-  clientId: import.meta.env.VITE_KEYCLOAK_CLIENT_ID ?? "ipam-web",
+  url: import.meta.env.VITE_KEYCLOAK_URL ?? "http://127.0.0.1:18083",
+  realm: import.meta.env.VITE_KEYCLOAK_REALM ?? "intersection-asset-ops",
+  clientId: import.meta.env.VITE_KEYCLOAK_CLIENT_ID ?? "iao-web",
 });

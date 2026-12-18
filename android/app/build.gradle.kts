@@ -16,14 +16,14 @@ android {
         versionCode = 1
         versionName = "0.1.0"
 
-        // 模拟器通过 10.0.2.2 访问宿主机；真机联调可用 -Pipam.apiBaseUrl 覆盖
-        val apiBaseUrl = (project.findProperty("ipam.apiBaseUrl") as String?) ?: "http://10.0.2.2:8000/api/v1/"
+        // 模拟器通过 10.0.2.2 访问宿主机；真机联调可用 -Piao.apiBaseUrl 覆盖
+        val apiBaseUrl = (project.findProperty("iao.apiBaseUrl") as String?) ?: "http://10.0.2.2:8010/api/v1/"
         val oidcIssuer =
-            (project.findProperty("ipam.oidcIssuer") as String?)
-                ?: "http://10.0.2.2:18082/realms/intersection-ipam"
+            (project.findProperty("iao.oidcIssuer") as String?)
+                ?: "http://10.0.2.2:18083/realms/intersection-asset-ops"
         buildConfigField("String", "API_BASE_URL", "\"$apiBaseUrl\"")
         buildConfigField("String", "OIDC_ISSUER", "\"$oidcIssuer\"")
-        buildConfigField("String", "OIDC_CLIENT_ID", "\"ipam-android\"")
+        buildConfigField("String", "OIDC_CLIENT_ID", "\"iao-android\"")
         buildConfigField("String", "OIDC_REDIRECT_URI", "\"com.tj.ipam://oauth2redirect\"")
         // AppAuth 清单中的回调 scheme 占位符需在此提供
         manifestPlaceholders["appAuthRedirectScheme"] = "com.tj.ipam"

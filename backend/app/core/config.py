@@ -20,28 +20,28 @@ class Settings(BaseSettings):
         case_sensitive=False,
     )
 
-    app_name: str = "Intersection IPAM"
+    app_name: str = "IAOMP"
     app_env: str = "local"
     app_version: str = "0.1.0"
     log_level: str = "INFO"
     api_v1_prefix: str = "/api/v1"
     # 环境变量以逗号分隔，禁用 pydantic-settings 的 JSON 预解析
-    cors_origins: Annotated[list[str], NoDecode] = Field(default_factory=lambda: ["http://localhost:5173"])
+    cors_origins: Annotated[list[str], NoDecode] = Field(default_factory=lambda: ["http://localhost:5174"])
 
-    database_url: str = "postgresql+psycopg://ipam:ipam_dev_pwd@127.0.0.1:55433/ipam"
+    database_url: str = "postgresql+psycopg://iao:iao_dev_pwd@127.0.0.1:55434/asset_ops"
     db_pool_size: int = 10
     db_max_overflow: int = 10
     db_pool_timeout: int = 10
     db_echo: bool = False
 
-    # ===== Keycloak / OIDC（B3） =====
+    # ===== Keycloak / OIDC =====
     auth_enabled: bool = True
-    keycloak_base_url: str = "http://127.0.0.1:8082"
-    keycloak_realm: str = "intersection-ipam"
+    keycloak_base_url: str = "http://127.0.0.1:18083"
+    keycloak_realm: str = "intersection-asset-ops"
     # Web 客户端 ID：资源角色也按该客户端读取
-    keycloak_client_id: str = "ipam-web"
+    keycloak_client_id: str = "iao-web"
     # 访问令牌必须包含的 audience，由 realm 中的 audience mapper 写入
-    keycloak_audience: str = "ipam-api"
+    keycloak_audience: str = "iao-api"
     keycloak_leeway_seconds: int = 30
     keycloak_jwks_timeout: float = 5.0
 

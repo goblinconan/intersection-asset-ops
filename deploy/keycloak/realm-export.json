@@ -1,8 +1,8 @@
 {
-  "realm": "intersection-ipam",
+  "realm": "intersection-asset-ops",
   "enabled": true,
-  "displayName": "Intersection IPAM",
-  "displayNameHtml": "智慧交通路口 IPAM",
+  "displayName": "IAOMP",
+  "displayNameHtml": "路口综合资产管理与运维平台",
   "sslRequired": "external",
   "registrationAllowed": false,
   "loginWithEmailAllowed": true,
@@ -48,8 +48,8 @@
   },
   "clients": [
     {
-      "clientId": "ipam-web",
-      "name": "IPAM Web 管理端",
+      "clientId": "iao-web",
+      "name": "IAOMP Web 管理端",
       "description": "React 管理端，OIDC Authorization Code + PKCE",
       "enabled": true,
       "publicClient": true,
@@ -61,24 +61,24 @@
       "fullScopeAllowed": true,
       "attributes": {
         "pkce.code.challenge.method": "S256",
-        "post.logout.redirect.uris": "http://localhost:5173/*##http://127.0.0.1:5173/*"
+        "post.logout.redirect.uris": "http://localhost:5174/*##http://127.0.0.1:5174/*"
       },
       "redirectUris": [
-        "http://localhost:5173/*",
-        "http://127.0.0.1:5173/*"
+        "http://localhost:5174/*",
+        "http://127.0.0.1:5174/*"
       ],
       "webOrigins": [
-        "http://localhost:5173",
-        "http://127.0.0.1:5173"
+        "http://localhost:5174",
+        "http://127.0.0.1:5174"
       ],
       "protocolMappers": [
         {
-          "name": "ipam-api-audience",
+          "name": "iao-api-audience",
           "protocol": "openid-connect",
           "protocolMapper": "oidc-audience-mapper",
           "consentRequired": false,
           "config": {
-            "included.custom.audience": "ipam-api",
+            "included.custom.audience": "iao-api",
             "access.token.claim": "true",
             "id.token.claim": "false",
             "introspection.token.claim": "true"
@@ -87,9 +87,9 @@
       ]
     },
     {
-      "clientId": "ipam-android",
-      "name": "IPAM Android 查询端",
-      "description": "Jetpack Compose 查询端，OIDC Authorization Code + PKCE",
+      "clientId": "iao-android",
+      "name": "IAOMP Android 移动端",
+      "description": "Jetpack Compose 移动端，OIDC Authorization Code + PKCE",
       "enabled": true,
       "publicClient": true,
       "protocol": "openid-connect",
@@ -110,12 +110,12 @@
       ],
       "protocolMappers": [
         {
-          "name": "ipam-api-audience",
+          "name": "iao-api-audience",
           "protocol": "openid-connect",
           "protocolMapper": "oidc-audience-mapper",
           "consentRequired": false,
           "config": {
-            "included.custom.audience": "ipam-api",
+            "included.custom.audience": "iao-api",
             "access.token.claim": "true",
             "id.token.claim": "false",
             "introspection.token.claim": "true"
@@ -128,7 +128,7 @@
     {
       "username": "admin",
       "enabled": true,
-      "email": "admin@ipam.local",
+      "email": "admin@iao.local",
       "emailVerified": true,
       "firstName": "超级",
       "lastName": "管理员",
@@ -144,7 +144,7 @@
     {
       "username": "sysadmin",
       "enabled": true,
-      "email": "sysadmin@ipam.local",
+      "email": "sysadmin@iao.local",
       "emailVerified": true,
       "firstName": "系统",
       "lastName": "管理员",
@@ -160,7 +160,7 @@
     {
       "username": "planner",
       "enabled": true,
-      "email": "planner@ipam.local",
+      "email": "planner@iao.local",
       "emailVerified": true,
       "firstName": "网络",
       "lastName": "规划员",
@@ -176,7 +176,7 @@
     {
       "username": "ops",
       "enabled": true,
-      "email": "ops@ipam.local",
+      "email": "ops@iao.local",
       "emailVerified": true,
       "firstName": "运维",
       "lastName": "工程师",
@@ -192,7 +192,7 @@
     {
       "username": "approver",
       "enabled": true,
-      "email": "approver@ipam.local",
+      "email": "approver@iao.local",
       "emailVerified": true,
       "firstName": "审核",
       "lastName": "人员",
@@ -208,7 +208,7 @@
     {
       "username": "viewer",
       "enabled": true,
-      "email": "viewer@ipam.local",
+      "email": "viewer@iao.local",
       "emailVerified": true,
       "firstName": "只读",
       "lastName": "用户",

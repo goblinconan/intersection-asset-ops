@@ -1,23 +1,24 @@
-name: intersection-ipam-dev
+name: iao-dev
 # 开发环境启动数据库与 Keycloak；API 与 Web 在宿主机以热重载方式运行。
-# 端口 55433 规避本机 5432（jumpserver 容器）占用；Keycloak 使用 8082。
-# Keycloak 使用 start-dev + 每次启动导入 realm，dev-file 数据不挂载，重启即恢复初始账号。
+# 端口：PostGIS 55434、Keycloak 18083，避开本机已占用的 5432/55432/55433/8082/18082。
+# Keycloak 使用 start-dev + 每次启动导入 realm；dev-file 数据不挂载，重启即恢复初始账号。
 
 services:
   db:
-    image: postgres:17
-    container_name: ipam-dev-db
+    # PostGIS 版 PG17：提供 postgis / postgis_raster 等空间扩展，供 site/拓扑 GIS 使用
+    image: postgis/postgis:17-3.5
+    container_name: iao-dev-db
     restart: unless-stopped
     environment:
-      POSTGRES_DB: ${POSTGRES_DB:-ipam}
-      POSTGRES_USER: ${POSTGRES_USER:-ipam}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ipam_dev_pwd}
+      POSTGRES_DB: ${POSTGRES_DB:-asset_ops}
+      POSTGRES_USER: ${POSTGRES_USER:-iao}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-iao_dev_pwd}
       POSTGRES_INITDB_ARGS: "--data-checksums"
       TZ: Asia/Shanghai
     ports:
-      - "127.0.0.1:${POSTGRES_PORT:-55433}:5432"
+      - "127.0.0.1:${POSTGRES_PORT:-55434}:5432"
     volumes:
-      - ipam_pgdata:/var/lib/postgresql/data
+      - iao_pgdata:/var/lib/postgresql/data
       - ../database/init:/docker-entrypoint-initdb.d:ro
     command:
       - postgres
@@ -30,7 +31,7 @@ services:
       - -c
       - timezone=Asia/Shanghai
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-ipam} -d ${POSTGRES_DB:-ipam}"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-iao} -d ${POSTGRES_DB:-asset_ops}"]
       interval: 5s
       timeout: 3s
       retries: 20
@@ -38,7 +39,7 @@ services:
 
   keycloak:
     image: quay.io/keycloak/keycloak:26.1
-    container_name: ipam-dev-keycloak
+    container_name: iao-dev-keycloak
     restart: unless-stopped
     command:
       - start-dev
@@ -52,11 +53,11 @@ services:
       KC_LOG_LEVEL: INFO
       TZ: Asia/Shanghai
     ports:
-      - "127.0.0.1:${KEYCLOAK_PORT:-8082}:8080"
+      - "127.0.0.1:${KEYCLOAK_PORT:-18083}:8080"
     volumes:
-      # realm 导入目录：启动时自动创建 intersection-ipam 域、角色、客户端与开发用户
+      # realm 导入目录：启动时自动创建 intersection-asset-ops 域、角色、客户端与开发用户
       - ./keycloak:/opt/keycloak/data/import:ro
 
 volumes:
-  ipam_pgdata:
-    name: ipam_pgdata
+  iao_pgdata:
+    name: iao_pgdata

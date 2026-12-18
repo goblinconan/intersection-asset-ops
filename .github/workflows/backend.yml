@@ -1,0 +1,53 @@
+name: backend
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend.yml"
+  pull_request:
+    paths:
+      - "backend/**"
+      - ".github/workflows/backend.yml"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgis/postgis:17-3.5
+        env:
+          POSTGRES_DB: asset_ops
+          POSTGRES_USER: iao
+          # CI 临时库使用 trust 认证，避免在仓库中固化口令
+          POSTGRES_HOST_AUTH_METHOD: trust
+        ports:
+          - "55434:5432"
+        options: >-
+          --health-cmd "pg_isready -U iao -d asset_ops"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      APP_ENV: test
+      DATABASE_URL: postgresql+psycopg://iao@127.0.0.1:55434/asset_ops
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.13"
+      - name: 安装依赖
+        working-directory: backend
+        run: uv sync --all-groups --frozen
+      - name: 静态检查
+        working-directory: backend
+        run: uv run ruff check .
+      - name: 迁移与一致性检查
+        working-directory: backend
+        run: |
+          uv run alembic upgrade head
+          uv run alembic check
+      - name: 单元与接口测试
+        working-directory: backend
+        run: uv run pytest

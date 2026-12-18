@@ -1,0 +1,35 @@
+name: compose
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "deploy/**"
+      - "database/**"
+      - ".github/workflows/compose.yml"
+  pull_request:
+    paths:
+      - "deploy/**"
+      - ".github/workflows/compose.yml"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 校验 compose 语法与变量
+        run: docker compose -f deploy/docker-compose.dev.yml --env-file .env.example config -q
+      - name: 校验 Keycloak realm 为合法 JSON
+        run: python3 -c "import json,pathlib; json.loads(pathlib.Path('deploy/keycloak/realm-export.json').read_text(encoding='utf-8'))"
+      - name: 校验初始化 SQL 可执行（PostGIS + 扩展）
+        run: |
+          docker run -d --name iao-ci-db \
+            -e POSTGRES_DB=asset_ops -e POSTGRES_USER=iao -e POSTGRES_HOST_AUTH_METHOD=trust \
+            -v "$PWD/database/init:/docker-entrypoint-initdb.d:ro" \
+            postgis/postgis:17-3.5
+          for i in $(seq 1 30); do
+            if docker exec iao-ci-db pg_isready -U iao -d asset_ops >/dev/null 2>&1; then break; fi
+            sleep 2
+          done
+          docker exec iao-ci-db psql -U iao -d asset_ops -c "SELECT postgis_version();"
+          docker exec iao-ci-db psql -U iao -d asset_ops -tAc "SELECT extname FROM pg_extension ORDER BY 1;"
