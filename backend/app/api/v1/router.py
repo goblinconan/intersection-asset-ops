@@ -7,11 +7,13 @@ from app.api.v1 import (
     assets,
     audit,
     auth,
+    automation,
     change_requests,
     devices,
     imports,
     insights,
     intersections,
+    inventory,
     ipam,
     models,
     monitoring,
@@ -52,3 +54,5 @@ api_router.include_router(topology.router)
 api_router.include_router(monitoring.router)
 api_router.include_router(alerts.router)
 api_router.include_router(work_orders.router)
+api_router.include_router(automation.router)
+api_router.include_router(inventory.router)

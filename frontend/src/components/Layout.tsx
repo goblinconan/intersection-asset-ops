@@ -40,6 +40,13 @@ const NAV_GROUPS = [
     ],
   },
   {
+    section: "自动化与库存",
+    items: [
+      { to: "/automation", label: "自动化执行" },
+      { to: "/inventory", label: "备件库存" },
+    ],
+  },
+  {
     section: "资源",
     items: [
       { to: "/pools", label: "地址池" },

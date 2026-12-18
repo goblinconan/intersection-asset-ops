@@ -9,8 +9,23 @@ from app.models.asset import (
     AssetLifecycleEvent,
     DeviceModel,
 )
+from app.models.automation import (
+    AUTOMATION_ACTION_TYPES,
+    AUTOMATION_EXECUTION_STATUSES,
+    AUTOMATION_RISK_LEVELS,
+    EXECUTION_TRANSITIONS,
+    AutomationExecution,
+    AutomationTemplate,
+)
 from app.models.device import Device, DeviceIp, DeviceType
 from app.models.intersection import Intersection
+from app.models.inventory import (
+    STOCK_MOVEMENT_TYPES,
+    SparePart,
+    StockItem,
+    StockMovement,
+    Warehouse,
+)
 from app.models.ipam import (
     IpamAddressPool,
     IpamIpAddress,
@@ -68,10 +83,15 @@ __all__ = [
     "ALERT_TRANSITIONS",
     "ASSET_STATUSES",
     "ASSET_TRANSITIONS",
+    "AUTOMATION_ACTION_TYPES",
+    "AUTOMATION_EXECUTION_STATUSES",
+    "AUTOMATION_RISK_LEVELS",
+    "EXECUTION_TRANSITIONS",
     "INCIDENT_STATUSES",
     "MONITOR_SOURCE_STATUSES",
     "MONITOR_SOURCE_TYPES",
     "SNAPSHOT_STATES",
+    "STOCK_MOVEMENT_TYPES",
     "WORK_ORDER_PRIORITIES",
     "WORK_ORDER_STATUSES",
     "WORK_ORDER_TRANSITIONS",
@@ -81,6 +101,8 @@ __all__ = [
     "AssetCategory",
     "AssetLifecycleEvent",
     "AuditLog",
+    "AutomationExecution",
+    "AutomationTemplate",
     "BackupRecord",
     "ChangeRequest",
     "Device",
@@ -113,10 +135,14 @@ __all__ = [
     "Region",
     "Room",
     "Site",
+    "SparePart",
+    "StockItem",
+    "StockMovement",
     "Subnet",
     "SystemConfig",
     "TopologyInterface",
     "TopologyLink",
     "Vlan",
+    "Warehouse",
     "WorkOrder",
 ]

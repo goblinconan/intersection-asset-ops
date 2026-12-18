@@ -7,6 +7,7 @@ import Layout from "./components/Layout";
 import AlertsPage from "./pages/AlertsPage";
 import AssetsPage from "./pages/AssetsPage";
 import AuditLogsPage from "./pages/AuditLogsPage";
+import AutomationPage from "./pages/AutomationPage";
 import ChangeRequestsPage from "./pages/ChangeRequestsPage";
 import DashboardPage from "./pages/DashboardPage";
 import DeviceDetailPage from "./pages/DeviceDetailPage";
@@ -14,6 +15,7 @@ import DevicesPage from "./pages/DevicesPage";
 import ImportsPage from "./pages/ImportsPage";
 import IntersectionDetailPage from "./pages/IntersectionDetailPage";
 import IntersectionsPage from "./pages/IntersectionsPage";
+import InventoryPage from "./pages/InventoryPage";
 import ModelsPage from "./pages/ModelsPage";
 import MonitoringPage from "./pages/MonitoringPage";
 import NetworkResourcesPage from "./pages/NetworkResourcesPage";
@@ -56,6 +58,8 @@ export default function App() {
               <Route path="monitoring" element={<MonitoringPage />} />
               <Route path="alerts" element={<AlertsPage />} />
               <Route path="work-orders" element={<WorkOrdersPage />} />
+              <Route path="automation" element={<AutomationPage />} />
+              <Route path="inventory" element={<InventoryPage />} />
               <Route path="imports" element={<ImportsPage />} />
               <Route path="change-requests" element={<ChangeRequestsPage />} />
               <Route path="audit-logs" element={<AuditLogsPage />} />

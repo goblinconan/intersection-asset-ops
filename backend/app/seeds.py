@@ -22,7 +22,9 @@ from app.models import (
     NetworkDomain,
     Organization,
     Region,
+    SparePart,
     SystemConfig,
+    Warehouse,
 )
 
 logger = logging.getLogger("app.seeds")
@@ -75,6 +77,42 @@ MONITOR_SOURCES = [
         "name": "人工上报",
         "source_type": "MANUAL",
         "description": "运维人员手工登记设备状态与告警",
+    },
+]
+
+INVENTORY_WAREHOUSES = [
+    {
+        "code": "MAIN",
+        "name": "备件总仓",
+        "manager": "待定",
+        "description": "默认备件仓库，可按站点再建分仓",
+    },
+]
+
+SPARE_PARTS = [
+    {
+        "code": "SFP-1000LX",
+        "name": "千兆单模光模块",
+        "category": "光模块",
+        "specification": "1000BASE-LX 10km",
+        "unit": "个",
+        "min_stock": 20,
+    },
+    {
+        "code": "PSU-AC-500W",
+        "name": "交流电源模块",
+        "category": "电源",
+        "specification": "AC 220V 500W",
+        "unit": "个",
+        "min_stock": 10,
+    },
+    {
+        "code": "CABLE-CAT6-3M",
+        "name": "六类网线",
+        "category": "线缆",
+        "specification": "3m",
+        "unit": "根",
+        "min_stock": 50,
     },
 ]
 
@@ -265,6 +303,25 @@ def _seed_monitor_sources(db: Session) -> SeedResult:
     return result
 
 
+def _seed_inventory(db: Session) -> SeedResult:
+    """默认备件总仓与常用备件目录，库存数量从 0 开始由出入库累计。"""
+    result = SeedResult()
+    for item in INVENTORY_WAREHOUSES:
+        if db.scalar(select(Warehouse).where(Warehouse.code == item["code"])):
+            result.skipped += 1
+            continue
+        db.add(Warehouse(**item))
+        result.created += 1
+    for item in SPARE_PARTS:
+        if db.scalar(select(SparePart).where(SparePart.code == item["code"])):
+            result.skipped += 1
+            continue
+        db.add(SparePart(**item))
+        result.created += 1
+    db.flush()
+    return result
+
+
 def _seed_system_configs(db: Session) -> SeedResult:
     result = SeedResult()
     for item in SYSTEM_CONFIGS:
@@ -289,6 +346,7 @@ def seed_all(db: Session) -> SeedResult:
         _seed_asset_device_models,
         _seed_ipam_domains,
         _seed_monitor_sources,
+        _seed_inventory,
         _seed_system_configs,
     ):
         result.merge(step(db))
