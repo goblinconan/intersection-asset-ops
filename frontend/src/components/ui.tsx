@@ -28,6 +28,12 @@ const STATUS_LABELS: Record<string, string> = {
   ROLLED_BACK: "已回滚",
   ERROR: "错误",
   WARNING: "提示",
+  DRAFT: "草稿",
+  PENDING: "待审批",
+  APPROVED: "审批通过",
+  REJECTED: "已驳回",
+  IMPLEMENTED: "已实施",
+  CANCELLED: "已取消",
 };
 
 export function statusLabel(status: string): string {

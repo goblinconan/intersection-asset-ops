@@ -3,6 +3,7 @@ import { Route, Routes } from "react-router-dom";
 import { RequireAuth } from "./auth/RequireAuth";
 import Layout from "./components/Layout";
 import AuditLogsPage from "./pages/AuditLogsPage";
+import ChangeRequestsPage from "./pages/ChangeRequestsPage";
 import DashboardPage from "./pages/DashboardPage";
 import DeviceDetailPage from "./pages/DeviceDetailPage";
 import DevicesPage from "./pages/DevicesPage";
@@ -34,6 +35,7 @@ export default function App() {
           <Route path="devices" element={<DevicesPage />} />
           <Route path="devices/:id" element={<DeviceDetailPage />} />
           <Route path="imports" element={<ImportsPage />} />
+          <Route path="change-requests" element={<ChangeRequestsPage />} />
           <Route path="audit-logs" element={<AuditLogsPage />} />
           <Route path="settings" element={<SystemSettingsPage />} />
           <Route path="search" element={<SearchPage />} />

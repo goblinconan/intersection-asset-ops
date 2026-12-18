@@ -304,6 +304,28 @@ export interface BackupRecordItem {
   triggered_by: string | null;
 }
 
+export type ChangeRequestType = "IP_CHANGE" | "SUB_EXPANSION" | "VLAN_ADJUST" | "DEVICE_OFFLINE";
+
+export interface ChangeRequestItem {
+  id: string;
+  request_no: string;
+  request_type: ChangeRequestType;
+  target_type: string;
+  target_id: string | null;
+  before_value: unknown;
+  after_value: unknown;
+  status: string;
+  reason: string;
+  applicant: { id: string; name: string | null } | null;
+  reviewer: { id: string; name: string | null } | null;
+  reviewed_at: string | null;
+  review_comment: string | null;
+  implemented_at: string | null;
+  implementation_note: string | null;
+  created_at: string | null;
+  updated_at: string | null;
+}
+
 export interface SearchResult {
   query: string;
   intersections: Array<{ id: string; code: string; name: string; status: string }>;

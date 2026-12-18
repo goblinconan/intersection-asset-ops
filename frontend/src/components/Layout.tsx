@@ -28,6 +28,7 @@ const NAV_GROUPS = [
     section: "运营",
     items: [
       { to: "/imports", label: "批量导入" },
+      { to: "/change-requests", label: "变更审批" },
       { to: "/audit-logs", label: "审计日志" },
       { to: "/settings", label: "系统设置" },
     ],

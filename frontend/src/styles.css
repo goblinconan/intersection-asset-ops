@@ -549,6 +549,29 @@ ul {
   color: var(--warn);
 }
 
+/* ===== 变更审批状态 ===== */
+.badge-draft,
+.badge-cancelled {
+  background: #f2f4f7;
+  color: #667085;
+}
+
+.badge-pending {
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+
+.badge-approved,
+.badge-implemented {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.badge-rejected {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
 .badge-success {
   background: var(--ok-soft);
   color: var(--ok);

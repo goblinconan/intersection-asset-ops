@@ -15,6 +15,8 @@ import { authEnabled, keycloak } from "./keycloak";
 
 export const PLANNING_ROLES = ["SUPER_ADMIN", "SYSTEM_ADMIN", "PLANNER"];
 export const OPERATION_ROLES = ["SUPER_ADMIN", "SYSTEM_ADMIN", "OPS"];
+export const APPROVAL_ROLES = ["SUPER_ADMIN", "APPROVER"];
+export const CHANGE_REQUEST_ROLES = ["SUPER_ADMIN", "SYSTEM_ADMIN", "PLANNER", "OPS"];
 
 interface AuthContextValue {
   ready: boolean;
