@@ -141,6 +141,7 @@ class ChangeRequest(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     reviewer_name: Mapped[str | None] = mapped_column(String(128), nullable=True)
     reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     review_comment: Mapped[str | None] = mapped_column(Text, nullable=True)
+    cancel_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
     implemented_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     implementation_note: Mapped[str | None] = mapped_column(Text, nullable=True)
 

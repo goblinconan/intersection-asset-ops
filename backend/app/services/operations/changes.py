@@ -50,6 +50,7 @@ def change_payload(cr: ChangeRequest) -> dict[str, Any]:
         "reviewer": None if cr.reviewer_id is None else {"id": cr.reviewer_id, "name": cr.reviewer_name},
         "reviewed_at": iso(cr.reviewed_at),
         "review_comment": cr.review_comment,
+        "cancel_reason": cr.cancel_reason,
         "implemented_at": iso(cr.implemented_at),
         "implementation_note": cr.implementation_note,
         "created_at": iso(cr.created_at),
@@ -275,8 +276,7 @@ def cancel_change_request(
     _require_applicant(cr, operator)
     previous = cr.status
     cr.status = "CANCELLED"
-    # 模型没有独立的撤销原因列，写入审批意见列（该状态下审批意见必为空）
-    cr.review_comment = f"撤销原因：{reason}"
+    cr.cancel_reason = reason
     db.flush()
     record_audit(
         db,

@@ -320,6 +320,7 @@ export interface ChangeRequestItem {
   reviewer: { id: string; name: string | null } | null;
   reviewed_at: string | null;
   review_comment: string | null;
+  cancel_reason: string | null;
   implemented_at: string | null;
   implementation_note: string | null;
   created_at: string | null;

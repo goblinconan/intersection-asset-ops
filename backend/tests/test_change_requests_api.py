@@ -309,7 +309,8 @@ def test_cancel_draft_and_repeat_cancel_conflict(call, scene) -> None:
     assert cancelled.status_code == 200
     data = cancelled.json()
     assert data["status"] == "CANCELLED"
-    assert data["review_comment"] == "撤销原因：需求取消"
+    assert data["cancel_reason"] == "需求取消"
+    assert data["review_comment"] is None
 
     again = call(PLANNER, "post", f"/change-requests/{request_id}/cancel", json={"reason": "重复取消"})
     assert again.status_code == 409

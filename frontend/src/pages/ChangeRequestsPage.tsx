@@ -706,6 +706,10 @@ export default function ChangeRequestsPage() {
               <dd>{selected.review_comment ?? "—"}</dd>
             </div>
             <div>
+              <dt>撤销原因</dt>
+              <dd>{selected.cancel_reason ?? "—"}</dd>
+            </div>
+            <div>
               <dt>实施说明</dt>
               <dd>{selected.implementation_note ?? "—"}</dd>
             </div>
