@@ -1,16 +1,20 @@
-"""地址段接口：Sub 扩容预览/落库与网络实施确认。"""
+"""地址段接口：查询、Sub 扩容预览/落库与网络实施确认。"""
 
+from typing import Literal
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
-from app.api.deps import require_roles
+from app.api.deps import get_current_user, require_roles
+from app.api.pagination import page_params
 from app.core.errors import NotFoundError
 from app.core.security import OPERATION_ROLES, PLANNING_ROLES, UserContext
 from app.db import get_db
 from app.models import Intersection, IntersectionNetwork, Subnet
 from app.schemas.ipam import ActivationRequest, SupplementRequest
+from app.schemas.pagination import PageParams
+from app.services.catalog.resources import get_subnet_detail, list_subnets
 from app.services.ipam.audit import record as record_audit
 from app.services.ipam.errors import IpamConflict
 from app.services.ipam.supplement import (
@@ -20,6 +24,43 @@ from app.services.ipam.supplement import (
 )
 
 router = APIRouter(prefix="/subnets", tags=["subnets"])
+
+SubnetStatus = Literal["PLANNED", "PENDING_NETWORK", "ACTIVE", "DISABLED"]
+SubnetType = Literal["PRIMARY", "SUB"]
+
+
+@router.get("", summary="地址段列表（分页）")
+def list_api(
+    keyword: str | None = Query(default=None, max_length=100, description="CIDR 或地址段编号"),
+    intersection_id: UUID | None = Query(default=None),
+    network_domain_id: UUID | None = Query(default=None),
+    pool_id: UUID | None = Query(default=None),
+    subnet_type: SubnetType | None = Query(default=None),
+    status: SubnetStatus | None = Query(default=None),
+    params: PageParams = Depends(page_params),
+    db: Session = Depends(get_db),
+    user: UserContext = Depends(get_current_user),
+) -> dict:
+    page = list_subnets(
+        db,
+        params=params,
+        keyword=keyword,
+        intersection_id=intersection_id,
+        network_domain_id=network_domain_id,
+        pool_id=pool_id,
+        subnet_type=subnet_type,
+        status=status,
+    )
+    return page.as_dict()
+
+
+@router.get("/{subnet_id}", summary="地址段详情（含保留地址与设备绑定）")
+def detail_api(
+    subnet_id: UUID,
+    db: Session = Depends(get_db),
+    user: UserContext = Depends(get_current_user),
+) -> dict:
+    return get_subnet_detail(db, subnet_id)
 
 
 @router.post("/{subnet_id}/supplements", summary="新增 Sub 补充地址段（默认等待网络实施）")

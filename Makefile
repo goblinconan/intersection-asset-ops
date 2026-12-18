@@ -1,6 +1,8 @@
 SHELL := /bin/bash
 COMPOSE := docker compose -f deploy/docker-compose.dev.yml --env-file .env
 BACKEND := backend
+FRONTEND := frontend
+PNPM ?= pnpm
 API_HOST ?= 127.0.0.1
 API_PORT ?= 8000
 KEYCLOAK_BASE ?= $(shell sed -n 's/^KEYCLOAK_BASE_URL=//p' .env 2>/dev/null | tail -n 1)
@@ -11,7 +13,7 @@ KEYCLOAK_DEV_PASSWORD ?= Ipam@12345
 
 .DEFAULT_GOAL := help
 
-.PHONY: help env install dev-up dev-down dev-logs auth-logs migrate migrate-down revision seed api test lint fmt check token
+.PHONY: help env install dev-up dev-down dev-logs auth-logs migrate migrate-down revision seed api test lint fmt check token web-install web web-build
 
 help:
 	@echo "Intersection IPAM 开发命令"
@@ -27,6 +29,9 @@ help:
 	@echo "  make revision m=  生成迁移脚本"
 	@echo "  make seed          写入基础字典数据（B1 起生效）"
 	@echo "  make api           启动 API（热重载，8000）"
+	@echo "  make web-install   安装前端依赖（pnpm）"
+	@echo "  make web           启动 Web 管理端（Vite，5173）"
+	@echo "  make web-build     构建 Web 管理端"
 	@echo "  make test          运行后端测试"
 	@echo "  make lint          ruff 检查"
 	@echo "  make fmt           ruff 格式化"
@@ -86,6 +91,15 @@ seed: env
 
 api: env
 	cd $(BACKEND) && uv run uvicorn app.main:app --reload --host $(API_HOST) --port $(API_PORT)
+
+web-install:
+	cd $(FRONTEND) && $(PNPM) install
+
+web:
+	cd $(FRONTEND) && $(PNPM) dev
+
+web-build:
+	cd $(FRONTEND) && $(PNPM) build
 
 test:
 	cd $(BACKEND) && uv run pytest

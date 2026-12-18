@@ -1,0 +1,106 @@
+import { useState, type FormEvent } from "react";
+import { NavLink, Outlet, useNavigate } from "react-router-dom";
+
+import { useAuth } from "../auth/AuthProvider";
+
+const NAV_GROUPS = [
+  {
+    section: "总览",
+    items: [{ to: "/", label: "平台概览" }],
+  },
+  {
+    section: "规划",
+    items: [
+      { to: "/planning", label: "自动规划" },
+      { to: "/intersections", label: "路口管理" },
+    ],
+  },
+  {
+    section: "资源",
+    items: [
+      { to: "/pools", label: "地址池" },
+      { to: "/vlans", label: "VLAN" },
+      { to: "/subnets", label: "地址段" },
+      { to: "/devices", label: "设备" },
+    ],
+  },
+  {
+    section: "检索",
+    items: [{ to: "/search", label: "全局搜索" }],
+  },
+];
+
+export default function Layout() {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+  const [keyword, setKeyword] = useState("");
+
+  function handleSearch(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const trimmed = keyword.trim();
+    navigate(trimmed ? `/search?q=${encodeURIComponent(trimmed)}` : "/search");
+  }
+
+  return (
+    <div className="app-shell">
+      <aside className="sidebar">
+        <div className="brand">
+          <span className="brand-mark">IP</span>
+          <div className="brand-text">
+            <strong>Intersection IPAM</strong>
+            <small>路口地址规划平台</small>
+          </div>
+        </div>
+        <nav className="nav">
+          {NAV_GROUPS.map((group) => (
+            <div className="nav-group" key={group.section}>
+              <p className="nav-section">{group.section}</p>
+              {group.items.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.to === "/"}
+                  className={({ isActive }) => `nav-link${isActive ? " active" : ""}`}
+                >
+                  {item.label}
+                </NavLink>
+              ))}
+            </div>
+          ))}
+        </nav>
+        <div className="sidebar-foot">
+          <span>一期 900 个路口</span>
+          <span>规划 · 实施 · 审计</span>
+        </div>
+      </aside>
+
+      <div className="main">
+        <header className="topbar">
+          <form className="topbar-search" onSubmit={handleSearch}>
+            <input
+              value={keyword}
+              onChange={(event) => setKeyword(event.target.value)}
+              placeholder="搜索路口、CIDR、设备或 IP"
+              aria-label="全局搜索"
+            />
+            <button type="submit" className="btn btn-ghost btn-sm">
+              搜索
+            </button>
+          </form>
+          <div className="user-box">
+            <div className="user-meta">
+              <strong>{user?.display_name ?? user?.username ?? "未登录"}</strong>
+              <span>{user?.roles.join(" / ")}</span>
+            </div>
+            <button type="button" className="btn btn-ghost btn-sm" onClick={logout}>
+              退出
+            </button>
+          </div>
+        </header>
+        <main className="content">
+          <Outlet />
+        </main>
+      </div>
+    </div>
+  );
+}

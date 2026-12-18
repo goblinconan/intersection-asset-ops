@@ -2,7 +2,7 @@
 
 一期 900 个路口，单路口 60+ 设备，模块化单体 + PostgreSQL + React + Android。
 
-当前进度：**B3 Keycloak 统一认证与 RBAC**（B2 已完成 IPAM 自动规划、VLAN 分配与 Sub 扩容；B3 接入 OIDC/JWT、角色守卫与 `/auth/me`）。
+当前进度：**B4 Web 管理端与业务查询 API**（B3 已完成 Keycloak 统一认证与 RBAC；B4 提供路口/地址池/VLAN/地址段/设备查询、自动规划与 Sub 扩容页面、全局搜索）。
 
 ## 端口约定（本机已占用 80/443/8081/5432，故统一重映射）
 
@@ -37,6 +37,8 @@ make dev-up                   # 启动开发依赖：PostgreSQL（55433）与 Ke
 make migrate                  # Alembic 升级到最新版本
 make seed                     # 写入基础字典数据（幂等）
 make api                      # 启动 API：http://127.0.0.1:8000
+make web-install              # 安装 Web 管理端依赖（pnpm）
+make web                      # 启动 Web 管理端：http://127.0.0.1:5173
 ```
 
 自检：
@@ -73,6 +75,16 @@ curl -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8000/api/v1/auth/me
 
 `AUTH_ENABLED=false` 只允许在 local/test/dev 环境使用；其他环境启动即报错。
 
+## Web 管理端（B4）
+
+前端为 Vite + React + TypeScript，使用 Keycloak `ipam-web` 客户端以 OIDC PKCE 登录，通过 `/api` 代理访问后端。
+
+- 打开 http://127.0.0.1:5173 ，点击「使用统一认证登录」，开发账号如 `planner` / `Ipam@12345`
+- 页面：平台概览、路口管理（含网络、地址段与设备）、自动规划（预览与提交）、Sub 扩容与网络实施确认、地址池、VLAN、地址段、设备、全局搜索
+- 前端环境变量见 `frontend/.env.example`；`VITE_KEYCLOAK_URL` 需与根 `.env` 的 `KEYCLOAK_BASE_URL` 保持一致（本机为 `18082`）
+- 仅本地调试可同时关闭前后端认证（`VITE_AUTH_ENABLED=false` 且 `AUTH_ENABLED=false`）；默认保持 `true`
+- Vite 将 `/api` 代理到 `http://127.0.0.1:8000`，开发时无需额外配置跨域
+
 ## 常用命令
 
 | 命令 | 说明 |
@@ -83,6 +95,7 @@ curl -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8000/api/v1/auth/me
 | `make migrate` / `make migrate-down` | Alembic 升级 / 回退到 base |
 | `make revision m="msg"` | 生成迁移脚本 |
 | `make api` | 本地启动 API（热重载） |
+| `make web-install` / `make web` / `make web-build` | 安装依赖 / 启动 Web / 构建 Web |
 | `make test` | 运行后端测试 |
 | `make lint` | ruff 静态检查 |
 | `make fmt` | ruff 格式化 |
@@ -93,7 +106,7 @@ curl -H "Authorization: Bearer $TOKEN" http://127.0.0.1:8000/api/v1/auth/me
 backend/     FastAPI 应用、迁移、测试
 database/    DDL 参考、种子数据、初始化脚本
 deploy/      docker-compose、nginx、keycloak、pgbackrest
-frontend/    React 管理端（B4 起）
+frontend/    React 管理端（B4：概览、路口、规划、扩容、资源查询、全局搜索）
 android/     Kotlin Compose 查询端（B7 起）
 templates/   Excel 模板（B5 起）
 docs/        架构、数据库、API、部署、验收文档
