@@ -14,6 +14,7 @@ import ImportsPage from "./pages/ImportsPage";
 import IntersectionDetailPage from "./pages/IntersectionDetailPage";
 import IntersectionsPage from "./pages/IntersectionsPage";
 import ModelsPage from "./pages/ModelsPage";
+import NetworkResourcesPage from "./pages/NetworkResourcesPage";
 import NotFoundPage from "./pages/NotFoundPage";
 import OrgsPage from "./pages/OrgsPage";
 import PlanningPage from "./pages/PlanningPage";
@@ -23,6 +24,7 @@ import SitesPage from "./pages/SitesPage";
 import SubnetDetailPage from "./pages/SubnetDetailPage";
 import SubnetsPage from "./pages/SubnetsPage";
 import SystemSettingsPage from "./pages/SystemSettingsPage";
+import TopologyPage from "./pages/TopologyPage";
 import VlansPage from "./pages/VlansPage";
 
 export default function App() {
@@ -46,6 +48,8 @@ export default function App() {
               <Route path="sites" element={<SitesPage />} />
               <Route path="models" element={<ModelsPage />} />
               <Route path="assets" element={<AssetsPage />} />
+              <Route path="network" element={<NetworkResourcesPage />} />
+              <Route path="topology" element={<TopologyPage />} />
               <Route path="imports" element={<ImportsPage />} />
               <Route path="change-requests" element={<ChangeRequestsPage />} />
               <Route path="audit-logs" element={<AuditLogsPage />} />

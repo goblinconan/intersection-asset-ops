@@ -11,14 +11,20 @@ export interface Page<T> {
 
 export interface OptionItem {
   id: string;
-  code?: string;
-  name?: string;
+  code?: string | null;
+  name?: string | null;
   level?: number;
   vendor?: string;
   model?: string;
   asset_no?: string;
   status?: string;
   category_id?: string | null;
+  cidr?: string;
+  prefix?: string;
+  role?: string;
+  vlan_id?: number;
+  network_domain_id?: string;
+  asset_id?: string;
 }
 
 export interface Organization {

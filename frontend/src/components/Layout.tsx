@@ -25,6 +25,13 @@ const NAV_GROUPS = [
     ],
   },
   {
+    section: "网络",
+    items: [
+      { to: "/network", label: "网络资源" },
+      { to: "/topology", label: "拓扑" },
+    ],
+  },
+  {
     section: "资源",
     items: [
       { to: "/pools", label: "地址池" },

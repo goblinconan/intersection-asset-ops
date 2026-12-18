@@ -11,6 +11,15 @@ from app.models.asset import (
 )
 from app.models.device import Device, DeviceIp, DeviceType
 from app.models.intersection import Intersection
+from app.models.ipam import (
+    IpamAddressPool,
+    IpamIpAddress,
+    IpamIpBinding,
+    IpamIpHistory,
+    IpamNetworkDomain,
+    IpamPrefix,
+    IpamVlan,
+)
 from app.models.network import (
     IntersectionNetwork,
     IpPool,
@@ -30,6 +39,7 @@ from app.models.operations import (
 from app.models.org import OrgOrganization, OrgRegion
 from app.models.organization import Organization, Region
 from app.models.site import Rack, Room, Site
+from app.models.topology import TopologyInterface, TopologyLink
 
 __all__ = [
     "ASSET_STATUSES",
@@ -51,6 +61,13 @@ __all__ = [
     "IntersectionNetwork",
     "IpPool",
     "IpReservation",
+    "IpamAddressPool",
+    "IpamIpAddress",
+    "IpamIpBinding",
+    "IpamIpHistory",
+    "IpamNetworkDomain",
+    "IpamPrefix",
+    "IpamVlan",
     "NetworkDomain",
     "OrgOrganization",
     "OrgRegion",
@@ -61,5 +78,7 @@ __all__ = [
     "Site",
     "Subnet",
     "SystemConfig",
+    "TopologyInterface",
+    "TopologyLink",
     "Vlan",
 ]

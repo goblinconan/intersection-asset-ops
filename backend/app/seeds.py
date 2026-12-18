@@ -17,6 +17,7 @@ from app.models import (
     AssetCategory,
     DeviceModel,
     DeviceType,
+    IpamNetworkDomain,
     NetworkDomain,
     Organization,
     Region,
@@ -228,6 +229,19 @@ def _seed_asset_device_models(db: Session) -> SeedResult:
     return result
 
 
+def _seed_ipam_domains(db: Session) -> SeedResult:
+    """新 ipam schema 的网络域：与旧表同编码时跳过，数据迁移由迁移脚本负责。"""
+    result = SeedResult()
+    for item in NETWORK_DOMAINS:
+        if db.scalar(select(IpamNetworkDomain).where(IpamNetworkDomain.code == item["code"])):
+            result.skipped += 1
+            continue
+        db.add(IpamNetworkDomain(code=item["code"], name=item["name"], description=item.get("description")))
+        result.created += 1
+    db.flush()
+    return result
+
+
 def _seed_system_configs(db: Session) -> SeedResult:
     result = SeedResult()
     for item in SYSTEM_CONFIGS:
@@ -250,6 +264,7 @@ def seed_all(db: Session) -> SeedResult:
         _seed_device_types,
         _seed_asset_categories,
         _seed_asset_device_models,
+        _seed_ipam_domains,
         _seed_system_configs,
     ):
         result.merge(step(db))

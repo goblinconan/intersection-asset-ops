@@ -9,7 +9,8 @@
 | 批次 | 内容 | 状态 |
 |---|---|---|
 | P0 | 基线审计、新仓库/新数据库/新 realm/新端口、工程骨架与 CI 质量门禁 | 已完成 |
-| P1 | `asset`/`org`/`site` 资产主数据模块、asset_id 主数据、Ant Design 前端骨架 | 进行中（本批） |
+| P1 | `asset`/`org`/`site` 资产主数据模块、asset_id 主数据、Ant Design 前端骨架 | 已完成 |
+| P2 | `ipam`/`topology` 网络资源迁移、拓扑基础页面 | 进行中（本批） |
 | P2 | `ipam`/`topology` 网络资源迁移与拓扑 | 待启动 |
 | P3 | `monitoring`/`config`/`itsm`/`inspection` 监控与运维闭环 | 待启动 |
 | P4 | `automation`/`inventory` 自动化执行与备件库存 | 待启动 |
@@ -106,6 +107,7 @@ Vite + React + TypeScript，使用 Keycloak `iao-web` 客户端以 OIDC PKCE 登
 - 打开 http://127.0.0.1:5174 ，点击「使用统一认证登录」
 - 现有页面（P0 保持可用）：平台概览、路口管理、自动规划、Sub 扩容与网络实施确认、地址池、VLAN、地址段、设备、批量导入、变更审批、审计日志、系统设置、全局搜索
 - P1 新增资产模块页面：组织与区域、路口与位置、分类与型号、资产台账（基于 Ant Design）
+- P2 新增网络模块页面：网络资源（地址池 / VLAN / 网段 / IP 地址）、拓扑（接口、链路与拓扑图）
 - 前端环境变量见 `frontend/.env.example`；`VITE_KEYCLOAK_URL` 需与根 `.env` 的 `KEYCLOAK_BASE_URL` 一致（本机为 `18083`）
 - Vite 将 `/api` 代理到 `http://127.0.0.1:8010`
 
@@ -115,6 +117,14 @@ Vite + React + TypeScript，使用 Keycloak `iao-web` 客户端以 OIDC PKCE 登
 - API：`/api/v1/orgs`、`/api/v1/sites`、`/api/v1/models`、`/api/v1/assets`，详见 [资产主数据 API](docs/api/asset-master.md)
 - 数据模型与资产状态机：详见 [资产主数据模型](docs/database/asset-master.md)
 - 资产状态只能通过 `POST /assets/{id}/transitions` 迁移，迁移、领用、归还均写入生命周期事件与审计日志
+
+## 网络资源与拓扑（P2）
+
+- 数据库：新增 `ipam` / `topology` 两个 schema 与 9 张表，迁移 `0005_ipam_topology`、`0006_legacy_ipam_data`
+- 旧数据迁移：组织/区域/路口/设备/网络域/地址池/VLAN/网段/设备 IP/保留地址按 UUID 映射到新 schema，幂等可重跑
+- API：`/api/v1/ipam`（网络域、地址池、VLAN、网段、IP 绑定）与 `/api/v1/topology`（接口、链路、图形数据），详见 [网络资源与拓扑 API](docs/api/ipam-topology.md)
+- 数据模型与约束：详见 [网络资源与拓扑模型](docs/database/ipam-topology.md)
+- 新页面：`/network`（网络资源）、`/topology`（拓扑图与接口链路维护），旧 IPAM 页面继续可用
 
 ## Android 移动端
 

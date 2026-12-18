@@ -13,12 +13,14 @@ from app.api.v1 import (
     intersections,
     ipam,
     models,
+    network_resources,
     options,
     orgs,
     pools,
     sites,
     subnets,
     system,
+    topology,
     vlans,
 )
 
@@ -42,3 +44,5 @@ api_router.include_router(orgs.router)
 api_router.include_router(sites.router)
 api_router.include_router(models.router)
 api_router.include_router(assets.router)
+api_router.include_router(network_resources.router)
+api_router.include_router(topology.router)
