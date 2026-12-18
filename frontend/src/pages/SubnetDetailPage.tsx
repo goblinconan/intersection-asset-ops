@@ -2,7 +2,12 @@ import { useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
 import { apiGet, apiPost, errorMessage } from "../api/client";
-import type { SubnetDetail, SupplementPlan } from "../api/types";
+import type {
+  IpReservation,
+  ReservationMutationResult,
+  SubnetDetail,
+  SupplementPlan,
+} from "../api/types";
 import { useQuery } from "../api/useQuery";
 import { OPERATION_ROLES, PLANNING_ROLES, useAuth } from "../auth/AuthProvider";
 import {
@@ -13,6 +18,7 @@ import {
   MetaItem,
   PageHeader,
   ProgressBar,
+  ReasonModal,
   StatusBadge,
 } from "../components/ui";
 import { formatDateTime, formatNumber, formatPercent } from "../utils/format";
@@ -36,6 +42,9 @@ export default function SubnetDetailPage() {
   const [planError, setPlanError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [working, setWorking] = useState(false);
+  const [reservationIp, setReservationIp] = useState("");
+  const [reservationReason, setReservationReason] = useState("互联地址");
+  const [releaseTarget, setReleaseTarget] = useState<IpReservation | null>(null);
 
   if (loading && !data) {
     return <LoadingBlock />;
@@ -100,6 +109,53 @@ export default function SubnetDetailPage() {
       reload();
     } catch (failure) {
       setPlanError(errorMessage(failure));
+    } finally {
+      setWorking(false);
+    }
+  }
+
+  async function handleReserve() {
+    setPlanError(null);
+    setNotice(null);
+    if (!reservationIp.trim()) {
+      setPlanError("请填写需要保留的 IP 地址");
+      return;
+    }
+    if (reservationReason.trim().length < 2) {
+      setPlanError("请填写保留原因（至少 2 个字）");
+      return;
+    }
+    setWorking(true);
+    try {
+      const result = await apiPost<ReservationMutationResult>(
+        `/subnets/${id}/reservations`,
+        { ip_address: reservationIp.trim(), reason: reservationReason.trim() },
+      );
+      setNotice(`已保留地址 ${result.reservation.ip_address}`);
+      setReservationIp("");
+      reload();
+    } catch (failure) {
+      setPlanError(errorMessage(failure));
+    } finally {
+      setWorking(false);
+    }
+  }
+
+  async function handleReleaseReservation(reason: string) {
+    if (!releaseTarget) {
+      return;
+    }
+    setPlanError(null);
+    setNotice(null);
+    setWorking(true);
+    try {
+      await apiPost(`/subnets/${id}/reservations/${releaseTarget.id}/release`, { reason });
+      setNotice(`已释放保留地址 ${releaseTarget.ip_address}`);
+      setReleaseTarget(null);
+      reload();
+    } catch (failure) {
+      setPlanError(errorMessage(failure));
+      setReleaseTarget(null);
     } finally {
       setWorking(false);
     }
@@ -320,6 +376,38 @@ export default function SubnetDetailPage() {
           <span className="cell-sub">网关、互联地址等不可分配给设备的地址</span>
         </div>
         <div className="card">
+          {canOperate ? (
+            <>
+              <div className="form-grid">
+                <Field label="IP 地址" hint="需位于本地址段可用范围内">
+                  <input
+                    value={reservationIp}
+                    maxLength={45}
+                    placeholder="如 10.10.0.250"
+                    onChange={(event) => setReservationIp(event.target.value)}
+                  />
+                </Field>
+                <Field label="保留原因">
+                  <input
+                    value={reservationReason}
+                    maxLength={500}
+                    onChange={(event) => setReservationReason(event.target.value)}
+                  />
+                </Field>
+              </div>
+              <div className="form-actions">
+                <button
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={handleReserve}
+                  disabled={working}
+                >
+                  {working ? "处理中…" : "新增保留地址"}
+                </button>
+              </div>
+            </>
+          ) : null}
+
           {data.reservations.length === 0 ? (
             <p className="card-empty">暂无保留地址</p>
           ) : (
@@ -332,6 +420,7 @@ export default function SubnetDetailPage() {
                     <th>状态</th>
                     <th>创建人</th>
                     <th>创建时间</th>
+                    <th aria-label="操作" />
                   </tr>
                 </thead>
                 <tbody>
@@ -344,6 +433,20 @@ export default function SubnetDetailPage() {
                       </td>
                       <td>{reservation.created_by ?? "—"}</td>
                       <td className="cell-sub">{formatDateTime(reservation.created_at)}</td>
+                      <td>
+                        {canOperate && reservation.status === "RESERVED" ? (
+                          <div className="row-actions">
+                            <button
+                              type="button"
+                              className="btn btn-ghost btn-sm"
+                              onClick={() => setReleaseTarget(reservation)}
+                              disabled={working}
+                            >
+                              释放
+                            </button>
+                          </div>
+                        ) : null}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -396,6 +499,18 @@ export default function SubnetDetailPage() {
           )}
         </div>
       </section>
+
+      {releaseTarget ? (
+        <ReasonModal
+          title="释放保留地址"
+          label="释放原因"
+          placeholder="如 地址规划调整"
+          confirmText="确认释放"
+          working={working}
+          onCancel={() => setReleaseTarget(null)}
+          onConfirm={handleReleaseReservation}
+        />
+      ) : null}
     </div>
   );
 }

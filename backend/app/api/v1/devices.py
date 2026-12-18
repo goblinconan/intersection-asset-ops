@@ -1,4 +1,4 @@
-"""设备接口：按路口、类型与状态查询，附带当前 IP。"""
+"""设备接口：按路口、类型与状态查询，并维护设备 IP 绑定。"""
 
 from typing import Literal
 from uuid import UUID
@@ -6,12 +6,14 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_current_user
+from app.api.deps import get_current_user, require_roles
 from app.api.pagination import page_params
-from app.core.security import UserContext
+from app.core.security import OPERATION_ROLES, UserContext
 from app.db import get_db
+from app.schemas.operations import DeviceIpBindRequest, DeviceIpReleaseRequest
 from app.schemas.pagination import PageParams
 from app.services.catalog.devices import get_device_detail, list_devices
+from app.services.ipam.assignments import bind_device_ip, release_device_ip
 
 router = APIRouter(prefix="/devices", tags=["devices"])
 
@@ -46,3 +48,41 @@ def detail_api(
     user: UserContext = Depends(get_current_user),
 ) -> dict:
     return get_device_detail(db, device_id)
+
+
+@router.post("/{device_id}/ips", summary="绑定设备 IP（已有生效绑定时自动换址）")
+def bind_ip(
+    device_id: UUID,
+    payload: DeviceIpBindRequest,
+    db: Session = Depends(get_db),
+    user: UserContext = Depends(require_roles(*OPERATION_ROLES)),
+) -> dict:
+    result = bind_device_ip(
+        db,
+        device_id,
+        subnet_id=payload.subnet_id,
+        ip_address=payload.ip_address,
+        reason=payload.reason,
+        operator=user.username,
+    )
+    db.commit()
+    return result
+
+
+@router.post("/{device_id}/ips/{binding_id}/release", summary="释放设备 IP 绑定（保留历史）")
+def release_ip(
+    device_id: UUID,
+    binding_id: UUID,
+    payload: DeviceIpReleaseRequest,
+    db: Session = Depends(get_db),
+    user: UserContext = Depends(require_roles(*OPERATION_ROLES)),
+) -> dict:
+    result = release_device_ip(
+        db,
+        device_id,
+        binding_id,
+        reason=payload.reason,
+        operator=user.username,
+    )
+    db.commit()
+    return result

@@ -549,6 +549,16 @@ ul {
   color: var(--warn);
 }
 
+.badge-success {
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.badge-running {
+  background: #eef2ff;
+  color: #3538cd;
+}
+
 .progress {
   display: flex;
   align-items: center;
@@ -889,6 +899,12 @@ ul {
   color: var(--ok);
 }
 
+.notice-error {
+  border: 1px solid #fecdca;
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
 .notice-actions {
   display: flex;
   gap: 8px;
@@ -953,6 +969,22 @@ ul {
 .detail-list.compact {
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   margin-top: 12px;
+}
+
+.json-block {
+  margin: 6px 0 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #f8fafc;
+  color: #344054;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  word-break: break-all;
+  max-height: 220px;
+  overflow: auto;
 }
 
 /* ===== 规划预览 ===== */

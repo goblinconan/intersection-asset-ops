@@ -233,7 +233,7 @@ def test_device_ip_rebind_allowed_after_release(db_session: Session) -> None:
         )
     )
     db_session.flush()
-    assert db_session.query(DeviceIp).count() == 2
+    assert db_session.query(DeviceIp).filter(DeviceIp.subnet_id == subnet.id).count() == 2
 
 
 def test_subnet_network_fields_preserved(db_session: Session) -> None:

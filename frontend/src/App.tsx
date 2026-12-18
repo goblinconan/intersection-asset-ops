@@ -2,7 +2,9 @@ import { Route, Routes } from "react-router-dom";
 
 import { RequireAuth } from "./auth/RequireAuth";
 import Layout from "./components/Layout";
+import AuditLogsPage from "./pages/AuditLogsPage";
 import DashboardPage from "./pages/DashboardPage";
+import DeviceDetailPage from "./pages/DeviceDetailPage";
 import DevicesPage from "./pages/DevicesPage";
 import ImportsPage from "./pages/ImportsPage";
 import IntersectionDetailPage from "./pages/IntersectionDetailPage";
@@ -13,6 +15,7 @@ import PoolsPage from "./pages/PoolsPage";
 import SearchPage from "./pages/SearchPage";
 import SubnetDetailPage from "./pages/SubnetDetailPage";
 import SubnetsPage from "./pages/SubnetsPage";
+import SystemSettingsPage from "./pages/SystemSettingsPage";
 import VlansPage from "./pages/VlansPage";
 
 export default function App() {
@@ -29,7 +32,10 @@ export default function App() {
           <Route path="subnets" element={<SubnetsPage />} />
           <Route path="subnets/:id" element={<SubnetDetailPage />} />
           <Route path="devices" element={<DevicesPage />} />
+          <Route path="devices/:id" element={<DeviceDetailPage />} />
           <Route path="imports" element={<ImportsPage />} />
+          <Route path="audit-logs" element={<AuditLogsPage />} />
+          <Route path="settings" element={<SystemSettingsPage />} />
           <Route path="search" element={<SearchPage />} />
           <Route path="*" element={<NotFoundPage />} />
         </Route>

@@ -13,10 +13,12 @@ from app.core.security import OPERATION_ROLES, PLANNING_ROLES, UserContext
 from app.db import get_db
 from app.models import Intersection, IntersectionNetwork, Subnet
 from app.schemas.ipam import ActivationRequest, SupplementRequest
+from app.schemas.operations import ReservationCreateRequest, ReservationReleaseRequest
 from app.schemas.pagination import PageParams
 from app.services.catalog.resources import get_subnet_detail, list_subnets
 from app.services.ipam.audit import record as record_audit
 from app.services.ipam.errors import IpamConflict
+from app.services.ipam.reservations import create_reservation, release_reservation
 from app.services.ipam.supplement import (
     activate_subnet,
     create_supplement,
@@ -61,6 +63,43 @@ def detail_api(
     user: UserContext = Depends(get_current_user),
 ) -> dict:
     return get_subnet_detail(db, subnet_id)
+
+
+@router.post("/{subnet_id}/reservations", summary="新增保留地址")
+def add_reservation(
+    subnet_id: UUID,
+    payload: ReservationCreateRequest,
+    db: Session = Depends(get_db),
+    user: UserContext = Depends(require_roles(*OPERATION_ROLES)),
+) -> dict:
+    result = create_reservation(
+        db,
+        subnet_id,
+        ip_address=payload.ip_address,
+        reason=payload.reason,
+        operator=user.username,
+    )
+    db.commit()
+    return result
+
+
+@router.post("/{subnet_id}/reservations/{reservation_id}/release", summary="释放保留地址")
+def release_reserved_address(
+    subnet_id: UUID,
+    reservation_id: UUID,
+    payload: ReservationReleaseRequest,
+    db: Session = Depends(get_db),
+    user: UserContext = Depends(require_roles(*OPERATION_ROLES)),
+) -> dict:
+    result = release_reservation(
+        db,
+        subnet_id,
+        reservation_id,
+        reason=payload.reason,
+        operator=user.username,
+    )
+    db.commit()
+    return result
 
 
 @router.post("/{subnet_id}/supplements", summary="新增 Sub 补充地址段（默认等待网络实施）")

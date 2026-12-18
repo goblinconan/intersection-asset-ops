@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { Link } from "react-router-dom";
 
 import { apiGet } from "../api/client";
 import type { DeviceSummary, Options, Page } from "../api/types";
@@ -129,7 +130,11 @@ export default function DevicesPage() {
                 <tbody>
                   {listQuery.data.items.map((device) => (
                     <tr key={device.id}>
-                      <td className="mono">{device.device_code}</td>
+                      <td className="mono">
+                        <Link className="link" to={`/devices/${device.id}`}>
+                          {device.device_code}
+                        </Link>
+                      </td>
                       <td>{device.device_name}</td>
                       <td>{device.device_type?.name ?? "—"}</td>
                       <td>

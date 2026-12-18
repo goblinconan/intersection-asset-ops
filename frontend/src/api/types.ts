@@ -227,16 +227,81 @@ export interface SubnetDetail extends SubnetSummary {
 }
 
 export interface DeviceDetail extends DeviceSummary {
-  bindings: Array<{
+  bindings: DeviceBindingRecord[];
+}
+
+export interface DeviceBindingRecord {
+  id: string;
+  ip_address: string | null;
+  binding_status: string;
+  subnet?: { id: string; cidr: string; subnet_code: string | null };
+  device?: { id: string; device_code: string; device_name: string; status: string };
+  valid_from: string | null;
+  valid_to: string | null;
+  created_by: string | null;
+  change_reason: string | null;
+}
+
+export interface BindingMutationResult {
+  binding: DeviceBindingRecord;
+  released: Array<{ id: string; ip_address: string | null }>;
+  subnet: {
     id: string;
-    ip_address: string | null;
-    binding_status: string;
-    subnet: { id: string; cidr: string; subnet_code: string | null };
-    valid_from: string | null;
-    valid_to: string | null;
-    created_by: string | null;
-    change_reason: string | null;
-  }>;
+    cidr: string;
+    allocated_count: number;
+    remaining_capacity: number;
+  } | null;
+}
+
+export interface ReservationMutationResult {
+  reservation: IpReservation & { subnet_id: string };
+  subnet: {
+    id: string;
+    cidr: string;
+    reserved_count?: number;
+    allocated_count?: number;
+    remaining_capacity: number;
+  };
+}
+
+export interface AuditLogItem {
+  id: number;
+  operator_id: string | null;
+  operator_name: string | null;
+  operation_type: string;
+  business_type: string;
+  business_id: string;
+  old_value: unknown;
+  new_value: unknown;
+  operation_reason: string | null;
+  client_ip: string | null;
+  request_id: string | null;
+  created_at: string | null;
+}
+
+export interface SystemConfigItem {
+  key: string;
+  value: unknown;
+  value_type: string;
+  group_name: string;
+  description: string | null;
+  editable: boolean;
+  updated_by: string | null;
+  updated_at: string | null;
+}
+
+export interface BackupRecordItem {
+  id: string;
+  backup_type: string;
+  status: string;
+  started_at: string | null;
+  finished_at: string | null;
+  size_bytes: number | null;
+  storage_path: string | null;
+  checksum: string | null;
+  retention_until: string | null;
+  message: string | null;
+  triggered_by: string | null;
 }
 
 export interface SearchResult {
